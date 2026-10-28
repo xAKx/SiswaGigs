@@ -52,5 +52,5 @@ Build and test your changes locally.
 
 Push your branch and open a pull request for teammate review.
 
-- Contributor: DanyFarez
+
 
