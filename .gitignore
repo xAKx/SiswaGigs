@@ -1,0 +1,19 @@
+# Generated NetBeans/Ant output
+/build/
+/dist/
+
+# Machine-specific NetBeans settings
+/nbproject/private/
+
+# Compiled Java output
+*.class
+
+# Local logs and operating-system files
+*.log
+Thumbs.db
+.DS_Store
+
+# Local credentials, if introduced later
+.env
+.env.*
+!.env.example
