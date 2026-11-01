@@ -5,6 +5,7 @@
  */
 package com.siswagigs.controller;
 
+import com.siswagigs.model.GigApplication;
 import java.io.IOException;
 import java.io.PrintWriter;
 import javax.servlet.ServletException;
@@ -31,6 +32,20 @@ public class ManageApplicationServlet extends HttpServlet {
      */
     protected void processRequest(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
+        
+        //testing simple object creation
+        GigApplication application  = new GigApplication();
+
+        //asigned simple info
+        application.setApplicationId(101);
+        application.setGigID(15);
+        application.setApplicantId(7);
+        application.setApplicationMessage("I have experience designing poster using Canva.");
+
+        //pass object to application jsp
+        request.setAttribute("application",application);
+
+        //forward request to jsp
         request.getRequestDispatcher("/WEB-INF/views/applications/my-applications.jsp").forward(request, response);
         }
 

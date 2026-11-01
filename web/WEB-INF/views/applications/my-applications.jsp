@@ -5,6 +5,12 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.siswagigs.model.GigApplication"%>
+
+<%
+    GigApplication gigApplication =
+        (GigApplication) request.getAttribute("application");
+%>
 <!DOCTYPE html>
 <html>
     <head>
@@ -16,27 +22,35 @@
         <p>Veiw and Manage your gig applications.</p>
 
         <hr>
-        <h2>Campus Poster Design</h2>
-        <p>
-            <strong>Application Status:</strong>
-            Pending
-        </p>
-        <p>
-            <Strong>Application Message:</Strong>
-            I have experience designing poster using Canva.
-        </p>
+        
+        <% if (gigApplication != null) { %>
+        
+            <h2>Application Details</h2>
 
-        <form  action="#"  method="post">
+            <p>
+                <strong>Application ID:</strong>
+                <%= gigApplication.getApplicationId() %>
+            </p>
+            
+            <p>
+                <strong>Gig Id:</strong>
+                <%= gigApplication.getGigID() %>
+            </p>
+            
+            <p>
+                <strong>Application Status:</strong>
+                <%= gigApplication.getApplicationStatus() %>
+            </p>
+            
+            <p>
+                <strong>Application Message:</strong>
+                <%= gigApplication.getApplicationMessage() %>
+            </p>
+        
             <button type="submit" disabled>Withdraw Application</button>
-        </form>
-
-        <hr>
-
-        <h2>Website Testing</h2>
-
-        <p>
-            <strong>Applciation Message</strong>
-            I have experience testing website.
-        </p>
+            
+            <% } else { %>
+            <p>No Application data available.</p>
+            <% } %>
     </body>
 </html>
