@@ -97,6 +97,33 @@ input {
     background: #50165e;
 }
 
+.account-card a:not(.button) {
+    color: #702082;
+}
+
+.secondary-link {
+    display: inline-block;
+    margin: 0.5rem 0 0.5rem 0.65rem;
+}
+
+.auth-footer {
+    margin: 1rem 0 0;
+}
+
+.account-details {
+    margin: 0 0 1.25rem;
+}
+
+.account-details dt {
+    font-weight: 700;
+}
+
+.account-details dd {
+    margin: 0 0 0.75rem;
+    color: #505569;
+    overflow-wrap: anywhere;
+}
+
 :focus-visible {
     outline: 3px solid #1259aa;
     outline-offset: 2px;

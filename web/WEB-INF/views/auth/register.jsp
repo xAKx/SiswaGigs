@@ -17,7 +17,8 @@
                 <c:when test="${registrationComplete}">
                     <h1>Account created</h1>
                     <p>Your SiswaGigs student account has been saved.</p>
-                    <a class="button" href="${pageContext.request.contextPath}/">Back to SiswaGigs</a>
+                    <a class="button" href="${pageContext.request.contextPath}/login">Log in</a>
+                    <a class="secondary-link" href="${pageContext.request.contextPath}/">Back to SiswaGigs</a>
                 </c:when>
                 <c:otherwise>
                     <h1>Create an account</h1>
@@ -60,6 +61,10 @@
                         </div>
                         <button class="button" type="submit">Create account</button>
                     </form>
+                    <p class="auth-footer">
+                        Already have an account?
+                        <a href="${pageContext.request.contextPath}/login">Log in</a>
+                    </p>
                 </c:otherwise>
             </c:choose>
         </main>

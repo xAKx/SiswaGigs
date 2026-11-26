@@ -98,3 +98,17 @@ Run the application from NetBeans and open
 `http://localhost:8080/SiswaGigs/register`. Public registration creates a
 `STUDENT` account for both posting and applying for gigs. Use a UiTM email
 address. The application stores email addresses in lowercase.
+
+## Test login and logout
+
+Use the Derby connection from the registration setup. After registering a
+test account, open `http://localhost:8080/SiswaGigs/login` and try its email
+with an incorrect password, then with the correct password. A successful login
+opens `/account` and shows the saved account details. Click **Log out**, then
+open `/account` again to confirm it redirects to login.
+
+Servlets can read the signed-in user with
+`UserSession.get(request.getSession(false))`. It returns a `SessionUser`
+with the database user ID, name, email and role, or `null` for a signed-out
+request. Use the ID for user-specific queries and check the role on
+the server before allowing admin actions. Sessions expire after 30 idle minutes.
