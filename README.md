@@ -58,3 +58,43 @@ Push your branch and open a pull request for teammate review.
 - dany
 - faiz
 - raziq
+
+## Registration setup
+
+Start GlassFish. Run the `asadmin` commands from a Command Prompt in
+`GLASSFISH_HOME/bin` or with that folder on your PATH. To start a local
+Java DB network server, run the following command.
+
+```text
+asadmin start-database --dbhost 127.0.0.1
+```
+
+From the project folder, open Derby's `ij` tool with
+`java -jar "GLASSFISH_HOME/javadb/lib/derbyrun.jar" ij` and replace
+`GLASSFISH_HOME` with your install path. Use your team's local database name
+in place of `SiswaGigsDB` if it differs. Run the table setup once per database.
+If the database uses authentication, connect as the same user as the GlassFish pool.
+
+```sql
+CONNECT 'jdbc:derby://127.0.0.1:1527/SiswaGigsDB;create=true';
+RUN 'database/users.sql';
+EXIT;
+```
+
+Create a GlassFish connection pool and bind it to `jdbc/SiswaGigs`. Use the
+same host, port and database as the connection used to run the SQL. The
+commands below use Derby's default local `APP` schema. Replace
+`LOCAL_DERBY_PASSWORD` with your Derby password when authentication is enabled.
+For a local-only Derby server with authentication disabled, GlassFish still
+requires a non-empty placeholder for the pool password.
+
+```text
+asadmin create-jdbc-connection-pool --restype javax.sql.DataSource --datasourceclassname org.apache.derby.jdbc.ClientDataSource --property serverName=127.0.0.1:portNumber=1527:databaseName=SiswaGigsDB:user=APP:password=LOCAL_DERBY_PASSWORD SiswaGigsPool
+asadmin create-jdbc-resource --connectionpoolid SiswaGigsPool jdbc/SiswaGigs
+asadmin ping-connection-pool SiswaGigsPool
+```
+
+Run the application from NetBeans and open
+`http://localhost:8080/SiswaGigs/register`. Public registration creates a
+`STUDENT` account for both posting and applying for gigs. Use a UiTM email
+address. The application stores email addresses in lowercase.
