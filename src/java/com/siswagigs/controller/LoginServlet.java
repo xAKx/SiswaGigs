@@ -1,0 +1,118 @@
+package com.siswagigs.controller;
+
+import com.siswagigs.model.SessionUser;
+import com.siswagigs.security.PasswordHash;
+import com.siswagigs.security.UserSession;
+import java.io.IOException;
+import java.security.GeneralSecurityException;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Locale;
+import javax.naming.InitialContext;
+import javax.naming.NamingException;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
+import javax.sql.DataSource;
+
+@WebServlet("/login")
+public class LoginServlet extends HttpServlet {
+    private static final long serialVersionUID = 1L;
+    private static final String INVALID_CREDENTIALS = "The email or password is incorrect.";
+    private static final String FIND_USER = "SELECT USER_ID, FULL_NAME, EMAIL, ROLE, PASSWORD_HASH "
+            + "FROM USERS WHERE EMAIL = ?";
+
+    @Override
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        response.setHeader("Cache-Control", "no-store");
+        if (UserSession.get(request.getSession(false)) != null) {
+            response.sendRedirect(request.getContextPath() + "/account");
+            return;
+        }
+        showLogin(request, response, HttpServletResponse.SC_OK, null);
+    }
+
+    @Override
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        request.setCharacterEncoding("UTF-8");
+        response.setHeader("Cache-Control", "no-store");
+        HttpSession session = request.getSession(false);
+        if (UserSession.get(session) != null) {
+            redirectToAccount(request, response);
+            return;
+        }
+        if (!UserSession.hasValidCsrfToken(session, request.getParameter("csrfToken"))) {
+            showLogin(request, response, HttpServletResponse.SC_FORBIDDEN,
+                    "This form expired. Enter your details and try again.");
+            return;
+        }
+
+        String enteredEmail = request.getParameter("email");
+        String email = enteredEmail == null ? "" : enteredEmail.trim().toLowerCase(Locale.ROOT);
+        String password = request.getParameter("password");
+        if (email.length() <= 100) {
+            request.setAttribute("email", email);
+        }
+        if (email.isEmpty() || email.length() > 100 || password == null
+                || password.length() < 8 || password.length() > 128) {
+            showLogin(request, response, HttpServletResponse.SC_BAD_REQUEST, INVALID_CREDENTIALS);
+            return;
+        }
+
+        SessionUser user;
+        try {
+            user = authenticate(email, password);
+        } catch (NamingException | SQLException | GeneralSecurityException ex) {
+            log("SiswaGigs could not complete sign-in.", ex);
+            showLogin(request, response, HttpServletResponse.SC_SERVICE_UNAVAILABLE,
+                    "Login is temporarily unavailable. Please try again later.");
+            return;
+        }
+        if (user == null) {
+            showLogin(request, response, HttpServletResponse.SC_BAD_REQUEST, INVALID_CREDENTIALS);
+            return;
+        }
+
+        UserSession.signIn(request, session, user);
+        redirectToAccount(request, response);
+    }
+
+    private SessionUser authenticate(String email, String password)
+            throws NamingException, SQLException, GeneralSecurityException {
+        DataSource dataSource = InitialContext.doLookup("jdbc/SiswaGigs");
+        SessionUser user = null;
+        String storedHash = null;
+        try (Connection connection = dataSource.getConnection();
+                PreparedStatement statement = connection.prepareStatement(FIND_USER)) {
+            statement.setString(1, email);
+            try (ResultSet result = statement.executeQuery()) {
+                if (result.next()) {
+                    user = new SessionUser(result.getInt("USER_ID"), result.getString("FULL_NAME"),
+                            result.getString("EMAIL"), result.getString("ROLE"));
+                    storedHash = result.getString("PASSWORD_HASH");
+                }
+            }
+        }
+        return PasswordHash.matches(password, storedHash) ? user : null;
+    }
+
+    private void showLogin(HttpServletRequest request, HttpServletResponse response,
+            int status, String error) throws ServletException, IOException {
+        request.setAttribute("csrfToken", UserSession.csrfToken(request.getSession()));
+        request.setAttribute("error", error);
+        response.setStatus(status);
+        request.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(request, response);
+    }
+
+    private void redirectToAccount(HttpServletRequest request, HttpServletResponse response) {
+        response.setStatus(HttpServletResponse.SC_SEE_OTHER);
+        response.setHeader("Location", request.getContextPath() + "/account");
+    }
+}
