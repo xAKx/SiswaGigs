@@ -5,73 +5,53 @@
  */
 package com.siswagigs.model;
 
-/**
- *
- * @author akmal
- */
+import java.sql.Date;
+
 public class GigApplication {
-    private int applicationId; // student - worker information
-    private int gigID;
-    private int applicantId;
-    
-    private String applicationMessage;
-    private String applicationStatus;
-    private String jobStatus;
+    private int applicationId;
+    private int userId;
+    private int jobId;
+    private Date applicationDate;
+    private String applicationStatus; // Pending, Hired, Rejected
+    private String coverLetter;
 
-    public GigApplication(){
-        this.applicationStatus = "PENDING";
-        this.jobStatus = null;
-    }
-    
-    //getter 
-    public int getApplicationId() {
-        return applicationId;
-    }
+    // Display fields from JOINs (JOB / USERS)
+    private String jobTitle;
+    private double hourlyRate;
+    private Date applicationDeadline;
+    private String applicantName;
 
-    public void setApplicationId(int applicationId) {
-        this.applicationId = applicationId;
+    public GigApplication() {
+        this.applicationStatus = "Pending";
     }
 
-    public int getGigID() {
-        return gigID;
-    }
+    public int getApplicationId() { return applicationId; }
+    public void setApplicationId(int applicationId) { this.applicationId = applicationId; }
 
-    public void setGigID(int gigID) {
-        this.gigID = gigID;
-    }
+    public int getUserId() { return userId; }
+    public void setUserId(int userId) { this.userId = userId; }
 
-    public int getApplicantId() {
-        return applicantId;
-    }
-    
-    //and setter
-    public void setApplicantId(int applicantId) {
-        this.applicantId = applicantId;
-    }
+    public int getJobId() { return jobId; }
+    public void setJobId(int jobId) { this.jobId = jobId; }
 
-    public String getApplicationMessage() {
-        return applicationMessage;
-    }
+    public Date getApplicationDate() { return applicationDate; }
+    public void setApplicationDate(Date applicationDate) { this.applicationDate = applicationDate; }
 
-    public void setApplicationMessage(String applicationMessage) {
-        this.applicationMessage = applicationMessage;
-    }
+    public String getApplicationStatus() { return applicationStatus; }
+    public void setApplicationStatus(String applicationStatus) { this.applicationStatus = applicationStatus; }
 
-    public String getApplicationStatus() {
-        return applicationStatus;
-    }
+    public String getCoverLetter() { return coverLetter; }
+    public void setCoverLetter(String coverLetter) { this.coverLetter = coverLetter; }
 
-    public void setApplicationStatus(String applicationStatus) {
-        this.applicationStatus = applicationStatus;
-    }
+    public String getJobTitle() { return jobTitle; }
+    public void setJobTitle(String jobTitle) { this.jobTitle = jobTitle; }
 
-    public String getJobStatus() {
-        return jobStatus;
-    }
+    public double getHourlyRate() { return hourlyRate; }
+    public void setHourlyRate(double hourlyRate) { this.hourlyRate = hourlyRate; }
 
-    public void setJobStatus(String jobStatus) {
-        this.jobStatus = jobStatus;
-    }
+    public Date getApplicationDeadline() { return applicationDeadline; }
+    public void setApplicationDeadline(Date applicationDeadline) { this.applicationDeadline = applicationDeadline; }
 
-    
+    public String getApplicantName() { return applicantName; }
+    public void setApplicantName(String applicantName) { this.applicantName = applicantName; }
 }

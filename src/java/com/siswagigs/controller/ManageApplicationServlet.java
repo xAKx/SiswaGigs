@@ -6,90 +6,107 @@
 package com.siswagigs.controller;
 
 import com.siswagigs.model.GigApplication;
+import com.siswagigs.model.SessionUser;
+import com.siswagigs.security.UserSession;
+import com.siswagigs.util.DBConnection;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-/**
- *
- * @author akmal
- */
 @WebServlet(name = "ManageApplicationServlet", urlPatterns = {"/my-applications"})
 public class ManageApplicationServlet extends HttpServlet {
 
-    /**
-     * Processes requests for both HTTP <code>GET</code> and <code>POST</code>
-     * methods.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
-    protected void processRequest(HttpServletRequest request, HttpServletResponse response)
-            throws ServletException, IOException {
-        
-        //testing simple object creation
-        GigApplication application  = new GigApplication();
-
-        //asigned simple info
-        application.setApplicationId(101);
-        application.setGigID(15);
-        application.setApplicantId(7);
-        application.setApplicationMessage("I have experience designing poster using Canva.");
-
-        //pass object to application jsp
-        request.setAttribute("application",application);
-
-        //forward request to jsp
-        request.getRequestDispatcher("/WEB-INF/views/applications/my-applications.jsp").forward(request, response);
-        }
-
-    // <editor-fold defaultstate="collapsed" desc="HttpServlet methods. Click on the + sign on the left to edit the code.">
-    /**
-     * Handles the HTTP <code>GET</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        processRequest(request, response);
+
+        SessionUser currentUser = UserSession.get(request.getSession(false));
+        if (currentUser == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        int userId = currentUser.getUserId();
+
+        String statusFilter = request.getParameter("status");
+        if (statusFilter != null) {
+            statusFilter = statusFilter.trim();
+        }
+        boolean hasFilter = statusFilter != null && !statusFilter.isEmpty();
+
+        List<GigApplication> applications = new ArrayList<>();
+
+        String sql = "SELECT a.application_id, a.job_id, a.application_date, a.application_status, a.cover_letter, " +
+                     "j.job_title, j.hourly_rate " +
+                     "FROM APPLICATION a " +
+                     "JOIN JOB j ON a.job_id = j.job_id " +
+                     "WHERE a.user_id = ? " +
+                     (hasFilter ? "AND a.application_status = ? " : "") +
+                     "ORDER BY a.application_date DESC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, userId);
+            if (hasFilter) {
+                ps.setString(2, statusFilter);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    GigApplication app = new GigApplication();
+                    app.setApplicationId(rs.getInt("application_id"));
+                    app.setJobId(rs.getInt("job_id"));
+                    app.setApplicationDate(rs.getDate("application_date"));
+                    app.setApplicationStatus(rs.getString("application_status"));
+                    app.setCoverLetter(rs.getString("cover_letter"));
+                    app.setJobTitle(rs.getString("job_title"));
+                    app.setHourlyRate(rs.getDouble("hourly_rate"));
+                    applications.add(app);
+                }
+            }
+        } catch (SQLException e) {
+            throw new ServletException("Error loading applications", e);
+        }
+
+        request.setAttribute("applications", applications);
+        request.setAttribute("selectedStatus", hasFilter ? statusFilter : "");
+        request.getRequestDispatcher("/WEB-INF/views/applications/my-applications.jsp").forward(request, response);
     }
 
-    /**
-     * Handles the HTTP <code>POST</code> method.
-     *
-     * @param request servlet request
-     * @param response servlet response
-     * @throws ServletException if a servlet-specific error occurs
-     * @throws IOException if an I/O error occurs
-     */
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        /**processRequest(request, response) -------- ingat on balik;**/
-    // POST actions will be implemented later.
-            response.sendError(
-                    HttpServletResponse.SC_METHOD_NOT_ALLOWED,
-                    "POST is not implemented yet.");
+
+        SessionUser currentUser = UserSession.get(request.getSession(false));
+        if (currentUser == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        int userId = currentUser.getUserId();
+
+        String action = request.getParameter("action");
+        String appIdParam = request.getParameter("application_id");
+
+        if ("withdraw".equals(action) && appIdParam != null) {
+            int applicationId = Integer.parseInt(appIdParam);
+            String sql = "DELETE FROM APPLICATION WHERE application_id = ? AND user_id = ? AND application_status = 'Pending'";
+            try (Connection conn = DBConnection.getConnection();
+                 PreparedStatement ps = conn.prepareStatement(sql)) {
+                ps.setInt(1, applicationId);
+                ps.setInt(2, userId);
+                ps.executeUpdate();
+            } catch (SQLException e) {
+                throw new ServletException("Error withdrawing application", e);
+            }
+        }
+
+        response.sendRedirect(request.getContextPath() + "/my-applications");
     }
-
-    /**
-     * Returns a short description of the servlet.
-     *
-     * @return a String containing servlet description
-     */
-    @Override
-    public String getServletInfo() {
-        return "Handles gig application and display student applications.";
-    }// </editor-fold>
-
 }
