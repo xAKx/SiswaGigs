@@ -72,13 +72,16 @@ asadmin start-database --dbhost 127.0.0.1
 From the project folder, open Derby's `ij` tool with
 `java -jar "GLASSFISH_HOME/javadb/lib/derbyrun.jar" ij` and replace
 `GLASSFISH_HOME` with your install path. Use your team's local database name
-in place of `SiswaGigsDB` if it differs. For a new database, run
-`database/users.sql` once to create the user table. If the database uses
-authentication, connect as the same user as the GlassFish pool.
+in place of `SiswaGigsDB` if it differs. For a fresh database, connect as the
+same user as the GlassFish pool and run `database/full_schema.sql` once. The
+script creates all application tables in dependency order: `USERS`, then
+`EMPLOYER`, then `JOB`, followed by `APPLICATION` and `WAGE`. It also creates
+the skill tables after their prerequisite tables. Do not run the partial SQL
+scripts on top of this schema.
 
 ```sql
 CONNECT 'jdbc:derby://127.0.0.1:1527/SiswaGigsDB;create=true';
-RUN 'database/users.sql';
+RUN 'database/full_schema.sql';
 EXIT;
 ```
 
@@ -96,20 +99,6 @@ asadmin create-jdbc-connection-pool --restype javax.sql.DataSource --datasourcec
 asadmin create-jdbc-resource --connectionpoolid SiswaGigsPool jdbc/SiswaGigs
 asadmin ping-connection-pool SiswaGigsPool
 ```
-
-## Akmal application and job-tracking tables
-
-`database/akmal_part.sql` creates the `APPLICATION` and `WAGE` tables. Run it
-only after `USERS` and `JOB` exist, and before `APPLICATION` or `WAGE` have
-already been created. It creates only the tables for Akmal's application and
-job-tracking work; it does not create the prerequisite tables.
-
-```sql
-RUN 'database/akmal_part.sql';
-```
-
-The connection pool's `URL` and `DatabaseName` properties must match the
-database name used in the `CONNECT` URL above.
 
 Run the application from NetBeans and open
 `http://localhost:8080/SiswaGigs/register`. Public registration creates a

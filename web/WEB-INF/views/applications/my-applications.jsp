@@ -5,6 +5,7 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@page import="java.util.List"%>
 <%@page import="com.siswagigs.model.GigApplication"%>
 <%
@@ -69,6 +70,7 @@
   <td><span class="cell-label" aria-hidden="true">Action</span>
     <% if ("Pending".equalsIgnoreCase(status)) { %>
       <form method="post" action="${pageContext.request.contextPath}/my-applications" style="display:inline">
+        <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
         <input type="hidden" name="action" value="withdraw">
         <input type="hidden" name="application_id" value="<%= app.getApplicationId() %>">
         <button class="btn sm alt" type="submit">Withdraw</button>

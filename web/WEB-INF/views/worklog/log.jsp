@@ -5,6 +5,7 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@page import="java.util.List"%>
 <%@page import="com.siswagigs.model.GigApplication"%>
 <%@page import="com.siswagigs.model.WageLog"%>
@@ -33,6 +34,7 @@
   <div class="card">
     <h2 style="margin-top:0">Add hours</h2>
     <form method="post" action="${pageContext.request.contextPath}/worklog">
+      <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
       <div class="f">
         <label for="application_id" class="req">Job</label>
         <select id="application_id" name="application_id" required>

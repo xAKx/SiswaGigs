@@ -93,6 +93,7 @@ public class ReceiveApplicationServlet extends HttpServlet {
         request.setAttribute("myGigs", myGigs);
         request.setAttribute("selectedGigId", selectedGigId != null ? String.valueOf(selectedGigId) : "");
         request.setAttribute("applications", applications);
+        request.setAttribute("csrfToken", UserSession.csrfToken(request.getSession(false)));
         request.getRequestDispatcher("/WEB-INF/views/applications/received.jsp").forward(request, response);
     }
 
@@ -103,6 +104,10 @@ public class ReceiveApplicationServlet extends HttpServlet {
         SessionUser currentUser = UserSession.get(request.getSession(false));
         if (currentUser == null) {
             response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        if (!UserSession.hasValidCsrfToken(request.getSession(false), request.getParameter("csrfToken"))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF token.");
             return;
         }
         int userId = currentUser.getUserId();

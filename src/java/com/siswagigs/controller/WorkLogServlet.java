@@ -85,6 +85,7 @@ public class WorkLogServlet extends HttpServlet {
         request.setAttribute("acceptedJobs", acceptedJobs);
         request.setAttribute("logs", logs);
         request.setAttribute("selectedAppId", request.getParameter("id"));
+        request.setAttribute("csrfToken", UserSession.csrfToken(request.getSession(false)));
         request.getRequestDispatcher("/WEB-INF/views/worklog/log.jsp").forward(request, response);
     }
 
@@ -95,6 +96,10 @@ public class WorkLogServlet extends HttpServlet {
         SessionUser currentUser = UserSession.get(request.getSession(false));
         if (currentUser == null) {
             response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        if (!UserSession.hasValidCsrfToken(request.getSession(false), request.getParameter("csrfToken"))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF token.");
             return;
         }
         int userId = currentUser.getUserId();
