@@ -72,8 +72,9 @@ asadmin start-database --dbhost 127.0.0.1
 From the project folder, open Derby's `ij` tool with
 `java -jar "GLASSFISH_HOME/javadb/lib/derbyrun.jar" ij` and replace
 `GLASSFISH_HOME` with your install path. Use your team's local database name
-in place of `SiswaGigsDB` if it differs. Run the table setup once per database.
-If the database uses authentication, connect as the same user as the GlassFish pool.
+in place of `SiswaGigsDB` if it differs. For a new database, run
+`database/users.sql` once to create the user table. If the database uses
+authentication, connect as the same user as the GlassFish pool.
 
 ```sql
 CONNECT 'jdbc:derby://127.0.0.1:1527/SiswaGigsDB;create=true';
@@ -83,7 +84,9 @@ EXIT;
 
 Create a GlassFish connection pool and bind it to `jdbc/SiswaGigs`. Use the
 same host, port and database as the connection used to run the SQL. The
-commands below use Derby's default local `APP` schema. Replace
+database name in the pool's `URL` and `DatabaseName` properties must match the
+name in the `CONNECT` URL above. The commands below use Derby's default local
+`APP` schema. Replace
 `LOCAL_DERBY_PASSWORD` with your Derby password when authentication is enabled.
 For a local-only Derby server with authentication disabled, GlassFish still
 requires a non-empty placeholder for the pool password.
@@ -93,6 +96,20 @@ asadmin create-jdbc-connection-pool --restype javax.sql.DataSource --datasourcec
 asadmin create-jdbc-resource --connectionpoolid SiswaGigsPool jdbc/SiswaGigs
 asadmin ping-connection-pool SiswaGigsPool
 ```
+
+## Akmal application and job-tracking tables
+
+`database/akmal_part.sql` creates the `APPLICATION` and `WAGE` tables. Run it
+only after `USERS` and `JOB` exist, and before `APPLICATION` or `WAGE` have
+already been created. It creates only the tables for Akmal's application and
+job-tracking work; it does not create the prerequisite tables.
+
+```sql
+RUN 'database/akmal_part.sql';
+```
+
+The connection pool's `URL` and `DatabaseName` properties must match the
+database name used in the `CONNECT` URL above.
 
 Run the application from NetBeans and open
 `http://localhost:8080/SiswaGigs/register`. Public registration creates a
