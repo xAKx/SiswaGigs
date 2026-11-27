@@ -72,18 +72,24 @@ asadmin start-database --dbhost 127.0.0.1
 From the project folder, open Derby's `ij` tool with
 `java -jar "GLASSFISH_HOME/javadb/lib/derbyrun.jar" ij` and replace
 `GLASSFISH_HOME` with your install path. Use your team's local database name
-in place of `SiswaGigsDB` if it differs. Run the table setup once per database.
-If the database uses authentication, connect as the same user as the GlassFish pool.
+in place of `SiswaGigsDB` if it differs. For a fresh database, connect as the
+same user as the GlassFish pool and run `database/full_schema.sql` once. The
+script creates all application tables in dependency order: `USERS`, then
+`EMPLOYER`, then `JOB`, followed by `APPLICATION` and `WAGE`. It also creates
+the skill tables after their prerequisite tables. Do not run the partial SQL
+scripts on top of this schema.
 
 ```sql
 CONNECT 'jdbc:derby://127.0.0.1:1527/SiswaGigsDB;create=true';
-RUN 'database/users.sql';
+RUN 'database/full_schema.sql';
 EXIT;
 ```
 
 Create a GlassFish connection pool and bind it to `jdbc/SiswaGigs`. Use the
 same host, port and database as the connection used to run the SQL. The
-commands below use Derby's default local `APP` schema. Replace
+database name in the pool's `URL` and `DatabaseName` properties must match the
+name in the `CONNECT` URL above. The commands below use Derby's default local
+`APP` schema. Replace
 `LOCAL_DERBY_PASSWORD` with your Derby password when authentication is enabled.
 For a local-only Derby server with authentication disabled, GlassFish still
 requires a non-empty placeholder for the pool password.
