@@ -1,7 +1,9 @@
 
 package com.siswagigs.controller;
 
-import com.siswagigs.model.DBConnection;
+import com.siswagigs.util.DBConnection;
+import com.siswagigs.model.SessionUser;
+import com.siswagigs.security.UserSession;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -28,16 +30,17 @@ public class DashboardServlet extends HttpServlet {
 
         // STEP 1: Check login session
         HttpSession session = request.getSession(false);
-
-        if (session == null ||
-                !(session.getAttribute("userId") instanceof Integer)) {
-
-            response.sendRedirect(
-                request.getContextPath() + "/auth/login.jsp");
+        SessionUser currentUser = UserSession.get(session);
+        if (currentUser == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
-
-        int userId = (Integer) session.getAttribute("userId");
+        if (!"STUDENT".equals(currentUser.getRole())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        int userId = currentUser.getUserId();
+        response.setHeader("Cache-Control", "no-store");
 
         Map<String, Object> profile = new HashMap<>();
         List<Map<String, Object>> postedGigs = new ArrayList<>();
@@ -51,7 +54,7 @@ public class DashboardServlet extends HttpServlet {
 
             // STEP 2: Retrieve student profile
             String profileSQL =
-                "SELECT USER_ID, NAME, EMAIL, ROLE " +
+                "SELECT USER_ID, FULL_NAME, EMAIL, ROLE " +
                 "FROM USERS WHERE USER_ID = ?";
 
             try (PreparedStatement ps =
@@ -62,7 +65,7 @@ public class DashboardServlet extends HttpServlet {
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         profile.put("userId", rs.getInt("USER_ID"));
-                        profile.put("name", rs.getString("NAME"));
+                        profile.put("name", rs.getString("FULL_NAME"));
                         profile.put("email", rs.getString("EMAIL"));
                         profile.put("role", rs.getString("ROLE"));
                     }
@@ -73,7 +76,7 @@ public class DashboardServlet extends HttpServlet {
             if (profile.isEmpty()) {
                 session.invalidate();
                 response.sendRedirect(
-                    request.getContextPath() + "/auth/login.jsp");
+                    request.getContextPath() + "/login");
                 return;
             }
 
@@ -89,9 +92,9 @@ public class DashboardServlet extends HttpServlet {
 
             // STEP 3: Retrieve student's posted gigs
             String gigsSQL =
-                "SELECT GIG_ID, TITLE, STATUS, PRICE " +
-                "FROM GIGS WHERE OWNER_ID = ? " +
-                "ORDER BY GIG_ID DESC";
+                "SELECT J.JOB_ID AS GIG_ID, J.JOB_TITLE AS TITLE, J.JOB_STATUS AS STATUS, J.HOURLY_RATE AS PRICE " +
+                "FROM JOB J JOIN EMPLOYER E ON J.EMPLOYER_ID = E.EMPLOYER_ID WHERE E.USER_ID = ? " +
+                "ORDER BY J.JOB_ID DESC";
 
             try (PreparedStatement ps =
                     con.prepareStatement(gigsSQL)) {
@@ -115,11 +118,11 @@ public class DashboardServlet extends HttpServlet {
 
             // STEP 4: Retrieve student's applications
             String applicationSQL =
-                "SELECT A.APPLICATION_ID, A.STATUS, " +
-                "G.GIG_ID, G.TITLE " +
-                "FROM APPLICATIONS A " +
-                "JOIN GIGS G ON A.GIG_ID = G.GIG_ID " +
-                "WHERE A.APPLICANT_ID = ? " +
+                "SELECT A.APPLICATION_ID, A.APPLICATION_STATUS AS STATUS, " +
+                "G.JOB_ID AS GIG_ID, G.JOB_TITLE AS TITLE " +
+                "FROM APPLICATION A " +
+                "JOIN JOB G ON A.JOB_ID = G.JOB_ID " +
+                "WHERE A.USER_ID = ? " +
                 "ORDER BY A.APPLICATION_ID DESC";
 
             try (PreparedStatement ps =
@@ -155,7 +158,7 @@ public class DashboardServlet extends HttpServlet {
                     myApplications) {
 
                 String status = String.valueOf(
-                    application.get("status")).toUpperCase();
+                    application.get("status")).toUpperCase(java.util.Locale.ROOT);
 
                 switch (status) {
 
@@ -163,14 +166,10 @@ public class DashboardServlet extends HttpServlet {
                         pendingCount++;
                         break;
 
-                    case "ACCEPTED":
-                    case "IN_PROGRESS":
+                    case "HIRED":
                         activeGigs.add(application);
                         break;
 
-                    case "COMPLETED":
-                        completedGigs.add(application);
-                        break;
 
                     default:
                         break;
@@ -201,7 +200,7 @@ public class DashboardServlet extends HttpServlet {
 
             // STEP 7: Display student dashboard
             request.getRequestDispatcher(
-                "/dashboard/student.jsp"
+                "/WEB-INF/views/student.jsp"
             ).forward(request, response);
 
         } catch (SQLException e) {

@@ -1,6 +1,8 @@
 package com.siswagigs.controller;
 
-import com.siswagigs.model.DBConnection;
+import com.siswagigs.util.DBConnection;
+import com.siswagigs.model.SessionUser;
+import com.siswagigs.security.UserSession;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.sql.Connection;
@@ -29,19 +31,17 @@ public class WageSummaryServlet extends HttpServlet {
         // 1. Check student login
 
         HttpSession session = request.getSession(false);
-
-        if (session == null
-                || session.getAttribute("userId") == null
-                || !"STUDENT".equalsIgnoreCase(
-                    String.valueOf(session.getAttribute("role")))) {
-
-            response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Student login required.");
+        SessionUser currentUser = UserSession.get(session);
+        if (currentUser == null) {
+            response.sendRedirect(request.getContextPath() + "/login");
             return;
         }
-
-        int userId = (Integer) session.getAttribute("userId");
+        if (!"STUDENT".equals(currentUser.getRole())) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+            return;
+        }
+        int userId = currentUser.getUserId();
+        response.setHeader("Cache-Control", "no-store");
 
         // 2. Get payment filter
 
@@ -63,17 +63,16 @@ public class WageSummaryServlet extends HttpServlet {
 
         // 4. SQL query
 
-        String sql = "SELECT P.PAYMENT_ID, "
-                + "G.TITLE, P.AMOUNT, "
+        String sql = "SELECT P.WAGE_ID AS PAYMENT_ID, "
+                + "G.JOB_TITLE AS TITLE, P.NET_PAY AS AMOUNT, "
                 + "P.PAYMENT_STATUS, P.PAYMENT_DATE "
-                + "FROM APP.PAYMENTS P "
-                + "JOIN APP.APPLICATIONS A "
+                + "FROM WAGE P "
+                + "JOIN APPLICATION A "
                 + "ON P.APPLICATION_ID = A.APPLICATION_ID "
-                + "JOIN APP.GIGS G "
-                + "ON A.GIG_ID = G.GIG_ID "
-                + "WHERE A.APPLICANT_ID = ? "
-                + "AND A.STATUS = 'COMPLETED' "
-                + "ORDER BY P.PAYMENT_ID DESC";
+                + "JOIN JOB G "
+                + "ON A.JOB_ID = G.JOB_ID "
+                + "WHERE A.USER_ID = ? "
+                + "ORDER BY P.WAGE_ID DESC";
 
         String studentName = "";
 
@@ -81,7 +80,7 @@ public class WageSummaryServlet extends HttpServlet {
 
             // 5. Retrieve student name
 
-            String userSql = "SELECT NAME FROM APP.USERS "
+            String userSql = "SELECT FULL_NAME, ROLE FROM USERS "
                     + "WHERE USER_ID = ?";
 
             try (PreparedStatement ps =
@@ -92,7 +91,11 @@ public class WageSummaryServlet extends HttpServlet {
                 try (ResultSet rs = ps.executeQuery()) {
 
                     if (rs.next()) {
-                        studentName = rs.getString("NAME");
+                        if (!"STUDENT".equals(rs.getString("ROLE"))) {
+                            response.sendError(HttpServletResponse.SC_FORBIDDEN);
+                            return;
+                        }
+                        studentName = rs.getString("FULL_NAME");
                     } else {
                         response.sendError(404,
                                 "Student account not found.");
@@ -179,7 +182,7 @@ public class WageSummaryServlet extends HttpServlet {
 
         // 8. Display Wage Summary page
 
-        request.getRequestDispatcher("/wages/summary.jsp")
+        request.getRequestDispatcher("/WEB-INF/views/summary.jsp")
                 .forward(request, response);
     }
 }

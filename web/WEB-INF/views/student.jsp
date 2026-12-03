@@ -17,8 +17,7 @@
 
         if ("COMPLETED".equals(status)) return "completed";
 
-        if ("ACCEPTED".equals(status)
-                || "IN_PROGRESS".equals(status)) return "active";
+        if ("HIRED".equals(status)) return "active";
 
         if ("PENDING".equals(status)) return "pending";
 
@@ -91,62 +90,16 @@
     <title>Dashboard | SiswaGigs</title>
 
     <link rel="stylesheet"
-          href="<%= ctx %>/StudentDashboard.css">
+          href="<%= ctx %>/assets/css/style.css">
+<link rel="stylesheet" href="<%= ctx %>/assets/css/StudentDashboard.css">
 </head>
 
 <body>
 
     <!-- NAVIGATION BAR -->
 
-    <header class="top">
-        <div class="bar">
-
-            <a class="brand" href="<%= ctx %>/dashboard">
-                SiswaGigs
-            </a>
-
-           <nav class="main">
-
-             <a href="<%= ctx %>/dashboard"
-                aria-current="page">
-                Dashboard
-             </a>
-
-             <a href="#posted-gigs">
-                My Posted Gigs
-             </a>
-
-             <a href="#applications">
-                My Applications
-             </a>
-
-             <a href="#active-gigs">
-                My Jobs
-             </a>
-
-             <a href="#completed-gigs">
-                Completed Gigs
-             </a>
-
-             <a href="<%= ctx %>/wages">
-                Wage Summary
-             </a>
-
-            </nav>
-            <div class="who">
-                <a class="profile-link" href="#profile">
-
-                    <span class="profile-avatar">S</span>
-
-                    <span>
-                        <%= esc(profile.get("name")) %>
-                    </span>
-
-                </a>
-            </div>
-
-        </div>
-    </header>
+    <a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="bar"><a class="brand" href="${pageContext.request.contextPath}/dashboard">SiswaGigs</a><div class="menu-panel" id="menu-panel"><div class="menu-inner"><nav id="main-nav" class="main" aria-label="Main"><a href="${pageContext.request.contextPath}/dashboard" aria-current="page">Dashboard</a><a href="${pageContext.request.contextPath}/gigs">Browse gigs</a><a href="${pageContext.request.contextPath}/gigs/create">Post a gig</a><a href="${pageContext.request.contextPath}/my-applications">My applications</a><a href="${pageContext.request.contextPath}/my-jobs">My jobs</a><a href="${pageContext.request.contextPath}/worklog">Work log</a><a href="${pageContext.request.contextPath}/wages">Wages</a></nav></div></div></div></header>
 
     <main id="main">
 
@@ -174,11 +127,11 @@
 
             <div class="card stat">
                 <b><%= statActive %></b>
-                <span>Active Jobs</span>
+                <span>Hired Jobs</span>
             </div>
 
             <div class="card stat">
-                <b><%= statCompleted %></b>
+                <b>Not tracked</b>
                 <span>Completed Gigs</span>
             </div>
 
@@ -214,7 +167,7 @@
                         <tr>
                             <th>Gig ID</th>
                             <th>Gig Title</th>
-                            <th>Price (RM)</th>
+                            <th>Hourly rate (RM)</th>
                             <th>Status</th>
                         </tr>
                     </thead>
@@ -360,8 +313,8 @@
             <div class="panel-heading">
 
                 <div>
-                    <h2>Active Gigs</h2>
-                    <p>Accepted and ongoing gig applications</p>
+                    <h2>Hired Gigs</h2>
+                    <p>Hired applications (completion is not tracked)</p>
                 </div>
 
                 <span class="count-chip">
@@ -436,11 +389,11 @@
 
                 <div>
                     <h2>Completed Gigs</h2>
-                    <p>Your completed gig applications</p>
+                    <p>The current schema has no completion status.</p>
                 </div>
 
                 <span class="count-chip">
-                    <%= statCompleted %> Completed
+                    Not tracked
                 </span>
 
             </div>
@@ -464,7 +417,7 @@
 
                         <tr>
                             <td colspan="3" class="empty-state">
-                                No completed gigs yet.
+                                Completion information is unavailable.
                             </td>
                         </tr>
 

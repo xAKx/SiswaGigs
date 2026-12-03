@@ -27,7 +27,7 @@
             return "completed";
         }
 
-        return "pending";
+        return "PENDING".equalsIgnoreCase(String.valueOf(value)) ? "pending" : "neutral";
     }
 %>
 
@@ -76,63 +76,17 @@
     <title>Wage Summary | SiswaGigs</title>
 
     <link rel="stylesheet"
-          href="<%= ctx %>/StudentDashboard.css">
+          href="<%= ctx %>/assets/css/style.css">
 
+<link rel="stylesheet" href="<%= ctx %>/assets/css/StudentDashboard.css">
 </head>
 
 <body>
 
     <!-- NAVIGATION BAR -->
 
-    <header class="top">
-
-        <div class="bar">
-
-            <a class="brand" href="<%= ctx %>/dashboard">
-                SiswaGigs
-            </a>
-
-            <nav class="main">
-
-                <a href="<%= ctx %>/dashboard">
-                    Dashboard
-                </a>
-
-                <a href="<%= ctx %>/dashboard#posted-gigs">
-                    My Posted Gigs
-                </a>
-
-                <a href="<%= ctx %>/dashboard#applications">
-                    My Applications
-                </a>
-
-                <a href="<%= ctx %>/dashboard#active-gigs">
-                    My Jobs
-                </a>
-
-                <a href="<%= ctx %>/wages"
-                   aria-current="page">
-                    Wage Summary
-                </a>
-
-            </nav>
-
-            <div class="who">
-
-                <a class="profile-link"
-                   href="<%= ctx %>/dashboard#profile">
-
-                    <span class="profile-avatar">S</span>
-
-                    <span><%= esc(studentName) %></span>
-
-                </a>
-
-            </div>
-
-        </div>
-
-    </header>
+    <a class="skip" href="#main">Skip to main content</a>
+<header class="top"><div class="bar"><a class="brand" href="${pageContext.request.contextPath}/dashboard">SiswaGigs</a><div class="menu-panel" id="menu-panel"><div class="menu-inner"><nav id="main-nav" class="main" aria-label="Main"><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a><a href="${pageContext.request.contextPath}/gigs">Browse gigs</a><a href="${pageContext.request.contextPath}/gigs/create">Post a gig</a><a href="${pageContext.request.contextPath}/my-applications">My applications</a><a href="${pageContext.request.contextPath}/my-jobs">My jobs</a><a href="${pageContext.request.contextPath}/worklog">Work log</a><a href="${pageContext.request.contextPath}/wages" aria-current="page">Wages</a></nav></div></div></div></header>
 
     <!-- MAIN CONTENT -->
 
@@ -185,7 +139,7 @@
                     <h2>Payment History</h2>
 
                     <p>
-                        View payments from your completed gigs.
+                        View recorded net wages from your applications.
                     </p>
 
                 </div>
@@ -233,14 +187,14 @@
                 </select>
 
                 <button type="submit"
-                        class="filter-button">
+                        class="btn">
 
                     Filter
 
                 </button>
 
                 <a href="<%= ctx %>/wages"
-                   class="reset-button">
+                   class="btn alt">
 
                     Reset
 
@@ -257,9 +211,9 @@
                     <thead>
 
                         <tr>
-                            <th>Payment ID</th>
+                            <th>Wage ID</th>
                             <th>Gig Title</th>
-                            <th>Amount (RM)</th>
+                            <th>Net pay (RM)</th>
                             <th>Payment Status</th>
                             <th>Payment Date</th>
                         </tr>
@@ -348,7 +302,7 @@
 
                 <p>
                     Total earnings include recorded payments
-                    from your completed gigs.
+                    from your recorded work logs.
                 </p>
 
                 <p>
@@ -368,7 +322,7 @@
         <!-- BACK TO DASHBOARD -->
 
         <a href="<%= ctx %>/dashboard"
-           class="back-button">
+           class="btn alt">
 
             Back to Dashboard
 
