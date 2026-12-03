@@ -1,6 +1,7 @@
 <%@page import="java.util.List"%>
 <%@page import="com.siswagigs.model.User"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,11 +44,12 @@
                     List<User> userList = (List<User>) request.getAttribute("userList");
                     if (userList != null && !userList.isEmpty()) {
                         for (User u : userList) {
+                            pageContext.setAttribute("listedUser", u);
                 %>
                     <tr>
                         <td><span class="cell-label">ID</span><%= u.getUserId() %></td>
-                        <td><span class="cell-label">Name</span><%= u.getFullName() %></td>
-                        <td><span class="cell-label">Email</span><%= u.getEmail() %></td>
+                        <td><span class="cell-label">Name</span><c:out value="${listedUser.fullName}" /></td>
+                        <td><span class="cell-label">Email</span><c:out value="${listedUser.email}" /></td>
                         <td>
                             <span class="cell-label">Role</span>
                             <span class="badge <%= u.getRole().equalsIgnoreCase("ADMIN") ? "b-bd" : "b-mb" %>">

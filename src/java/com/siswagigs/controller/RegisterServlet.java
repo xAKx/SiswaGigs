@@ -1,15 +1,14 @@
 package com.siswagigs.controller;
 
 import com.siswagigs.security.PasswordHash;
+import com.siswagigs.util.AccountEmail;
 import com.siswagigs.util.DBConnection;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.Locale;
 import java.util.UUID;
-import java.util.regex.Pattern;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
@@ -22,9 +21,6 @@ public class RegisterServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
     private static final String CSRF_TOKEN = "registrationToken";
     private static final String REGISTERED = "registrationComplete";
-    private static final Pattern UITM_EMAIL = Pattern.compile(
-            "[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*"
-            + "@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)*uitm\\.edu\\.my");
     private static final String INSERT_STUDENT = "INSERT INTO USERS "
             + "(FULL_NAME, EMAIL, PHONE_NUMBER, PASSWORD_HASH, ROLE) "
             + "VALUES (?, ?, ?, ?, 'STUDENT')";
@@ -53,7 +49,7 @@ public class RegisterServlet extends HttpServlet {
         }
 
         String fullName = input(request, "full_name");
-        String email = input(request, "email").toLowerCase(Locale.ROOT);
+        String email = AccountEmail.normalize(input(request, "email"));
         String phone = input(request, "phone_number");
         String password = request.getParameter("password");
         String error = validate(fullName, email, phone, password, request.getParameter("confirm"));
@@ -109,7 +105,7 @@ public class RegisterServlet extends HttpServlet {
         if (fullName.isEmpty() || fullName.length() > 100) {
             return "Enter your full name using up to 100 characters.";
         }
-        if (email.length() > 100 || !UITM_EMAIL.matcher(email).matches()) {
+        if (!AccountEmail.isValid(email)) {
             return "Enter a valid UiTM email address.";
         }
         if (phone.length() > 20) {

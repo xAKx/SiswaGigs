@@ -69,7 +69,8 @@ small {
     font-weight: 400;
 }
 
-input {
+input,
+textarea {
     width: 100%;
     min-height: 44px;
     padding: 0.55rem 0.65rem;
@@ -77,6 +78,10 @@ input {
     border-radius: 4px;
     color: inherit;
     font: inherit;
+}
+
+textarea {
+    resize: vertical;
 }
 
 .button {
@@ -134,6 +139,13 @@ input {
     border-left: 4px solid #9a2020;
     background: #fff1f1;
     color: #802020;
+}
+
+.form-success {
+    padding: 0.75rem;
+    border-left: 4px solid #237145;
+    background: #edf8f0;
+    color: #1d5c38;
 }
 
 @media (max-width: 540px) {
