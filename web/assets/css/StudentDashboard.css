@@ -1,0 +1,13 @@
+/* Feature-only styles; navigation and shared components use style.css. */
+.dashboard-section { margin-top: 2rem; }
+.panel-heading { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+.panel-heading p { color:var(--mut); }
+.count-chip,.section-chip { background:var(--pl); padding:.25rem .6rem; border-radius:4px; }
+.status-badge { display:inline-block; padding:.2rem .6rem; border-radius:4px; background:var(--mb); }
+.status-badge.active,.status-badge.open,.status-badge.completed { background:var(--okb); color:var(--ok); }
+.status-badge.pending { background:var(--wnb); color:var(--wn); }
+.status-badge.rejected { background:var(--bdb); color:var(--bd); }
+.profile-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:1rem; }
+.profile-field { display:flex; flex-direction:column; overflow-wrap:anywhere; }
+.filter-form { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-bottom:1rem; }
+.filter-select { width:auto; }
