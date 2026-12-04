@@ -3,7 +3,6 @@ package com.siswagigs.controller;
 import com.siswagigs.model.Gig;
 import com.siswagigs.util.DBConnection;
 import java.io.IOException;
-import java.sql.Clob;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -61,8 +60,8 @@ public class GigListServlet extends HttpServlet {
                     gig.setRequiredHours(rs.getDouble("required_hours"));
                     gig.setApplicationDeadline(rs.getDate("application_deadline"));
                     
-                    // Safely handle CLOB for description
-                    gig.setJobDescription(clobToString(rs.getClob("job_description")));
+                    String description = rs.getString("job_description");
+                    gig.setJobDescription(description != null ? description : "");
                     
                     String company = rs.getString("employer_name");
                     gig.setEmployerName(company != null ? company : "UiTM Organisation");
@@ -81,9 +80,4 @@ public class GigListServlet extends HttpServlet {
         request.getRequestDispatcher("/WEB-INF/views/gigs/list.jsp").forward(request, response);
     }
 
-    // Helper method to safely read CLOB data
-    private String clobToString(Clob clob) throws SQLException {
-        if (clob == null) return "";
-        return clob.getSubString(1, (int) clob.length());
-    }
 }

@@ -41,6 +41,11 @@ public class ApplyGigServlet extends HttpServlet {
             response.sendRedirect(request.getContextPath() + "/gigs/details?id=" + jobId + "&error=empty");
             return;
         }
+        if (coverLetter.length() > 4000) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "Cover letter must be 4,000 characters or fewer.");
+            return;
+        }
 
         try (Connection conn = DBConnection.getConnection()) {
             // 1. Check job exists, is Open, and user is not the poster

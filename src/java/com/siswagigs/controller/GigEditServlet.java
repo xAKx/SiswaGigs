@@ -95,6 +95,11 @@ public class GigEditServlet extends HttpServlet {
         int jobId = Integer.parseInt(request.getParameter("job_id"));
         String jobTitle = request.getParameter("job_title");
         String jobDescription = request.getParameter("job_description");
+        if (jobDescription != null && jobDescription.length() > 4000) {
+            response.sendError(HttpServletResponse.SC_BAD_REQUEST,
+                    "Gig description must be 4,000 characters or fewer.");
+            return;
+        }
         String jobLocation = request.getParameter("job_location");
         String jobType = request.getParameter("job_type");
         String jobStatus = request.getParameter("job_status");
