@@ -33,6 +33,10 @@ public final class UserSession {
     public static void signIn(HttpServletRequest request, HttpSession session, SessionUser user) {
         request.changeSessionId();
         session.setAttribute(CSRF_TOKEN, UUID.randomUUID().toString());
+        refreshUser(session, user);
+    }
+
+    public static void refreshUser(HttpSession session, SessionUser user) {
         session.setAttribute(USER, user);
     }
 }

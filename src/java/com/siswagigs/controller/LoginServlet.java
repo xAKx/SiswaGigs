@@ -3,6 +3,7 @@ package com.siswagigs.controller;
 import com.siswagigs.model.SessionUser;
 import com.siswagigs.security.PasswordHash;
 import com.siswagigs.security.UserSession;
+import com.siswagigs.util.DBConnection;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.sql.Connection;
@@ -10,15 +11,12 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Locale;
-import javax.naming.InitialContext;
-import javax.naming.NamingException;
 import javax.servlet.ServletException;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
-import javax.sql.DataSource;
 
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
@@ -69,7 +67,7 @@ public class LoginServlet extends HttpServlet {
         SessionUser user;
         try {
             user = authenticate(email, password);
-        } catch (NamingException | SQLException | GeneralSecurityException ex) {
+        } catch (SQLException | GeneralSecurityException ex) {
             log("SiswaGigs could not complete sign-in.", ex);
             showLogin(request, response, HttpServletResponse.SC_SERVICE_UNAVAILABLE,
                     "Login is temporarily unavailable. Please try again later.");
@@ -81,16 +79,25 @@ public class LoginServlet extends HttpServlet {
         }
 
         UserSession.signIn(request, session, user);
-        redirectToAccount(request, response);
+        
+        // Check if the user is an Admin to redirect them to the Admin Dashboard
+        if ("ADMIN".equalsIgnoreCase(user.getRole())) {
+            response.sendRedirect(request.getContextPath() + "/AdminServlet");
+        } else {
+            redirectToAccount(request, response);
+        }
     }
 
     private SessionUser authenticate(String email, String password)
-            throws NamingException, SQLException, GeneralSecurityException {
-        DataSource dataSource = InitialContext.doLookup("jdbc/SiswaGigs");
+            throws SQLException, GeneralSecurityException {
+        
+        // CHANGED HERE: Using DBConnection instead of InitialContext
         SessionUser user = null;
         String storedHash = null;
-        try (Connection connection = dataSource.getConnection();
-                PreparedStatement statement = connection.prepareStatement(FIND_USER)) {
+        
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(FIND_USER)) {
+            
             statement.setString(1, email);
             try (ResultSet result = statement.executeQuery()) {
                 if (result.next()) {

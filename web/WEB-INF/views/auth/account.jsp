@@ -24,6 +24,7 @@
             <form action="${pageContext.request.contextPath}/logout" method="post">
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
                 <button class="button" type="submit">Log out</button>
+                <a class="secondary-link" href="${pageContext.request.contextPath}/profile">Edit profile</a>
             </form>
         </main>
     </body>
