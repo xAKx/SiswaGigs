@@ -1,6 +1,6 @@
 package com.siswagigs.controller;
 
-import com.siswagigs.model.Job;
+import com.siswagigs.model.Gig;
 import com.siswagigs.model.SessionUser;
 import com.siswagigs.security.UserSession;
 import com.siswagigs.util.DBConnection;
@@ -34,7 +34,7 @@ public class GigEditServlet extends HttpServlet {
             return;
         }
         int jobId = Integer.parseInt(idParam);
-        Job gig = null;
+        Gig gig = null;
 
         try (Connection conn = DBConnection.getConnection()) {
             // Ensure the logged-in user owns this gig
@@ -48,7 +48,7 @@ public class GigEditServlet extends HttpServlet {
                 ps.setInt(2, currentUser.getUserId());
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        gig = new Job();
+                        gig = new Gig();
                         gig.setJobId(rs.getInt("job_id"));
                         gig.setJobTitle(rs.getString("job_title"));
                         gig.setJobDescription(rs.getString("job_description"));

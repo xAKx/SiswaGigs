@@ -1,9 +1,9 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
 <%@page import="java.util.List"%>
-<%@page import="com.siswagigs.model.Job"%>
+<%@page import="com.siswagigs.model.Gig"%>
 <%
-    List<Job> gigs = (List<Job>) request.getAttribute("gigs");
+    List<Gig> gigs = (List<Gig>) request.getAttribute("gigs");
     String selectedCategory = (String) request.getAttribute("selectedCategory");
     String keyword = (String) request.getAttribute("keyword");
     if (selectedCategory == null) selectedCategory = "";
@@ -48,7 +48,7 @@
 
 <div id="list">
 <% if (gigs != null && !gigs.isEmpty()) {
-     for (Job g : gigs) { %>
+     for (Gig g : gigs) { %>
   <div class="card gig-item" data-title="<%= g.getJobTitle() %>" data-category="<%= g.getJobType() %>">
     <div class="row sp">
       <h2 style="margin:0"><a href="${pageContext.request.contextPath}/gigs/details?id=<%= g.getJobId() %>"><%= g.getJobTitle() %></a></h2>

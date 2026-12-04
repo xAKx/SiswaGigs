@@ -1,6 +1,6 @@
 package com.siswagigs.controller;
 
-import com.siswagigs.model.Job;
+import com.siswagigs.model.Gig;
 import com.siswagigs.security.UserSession;
 import com.siswagigs.util.DBConnection;
 import java.io.IOException;
@@ -27,7 +27,7 @@ public class GigDetailsServlet extends HttpServlet {
             return;
         }
         int jobId = Integer.parseInt(idParam);
-        Job gig = null;
+        Gig gig = null;
 
         try (Connection conn = DBConnection.getConnection()) {
             String sql = "SELECT j.job_id, j.job_title, j.job_description, j.job_type, " +
@@ -39,7 +39,7 @@ public class GigDetailsServlet extends HttpServlet {
                 ps.setInt(1, jobId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        gig = new Job();
+                        gig = new Gig();
                         gig.setJobId(rs.getInt("job_id"));
                         gig.setJobTitle(rs.getString("job_title"));
                         gig.setJobDescription(rs.getString("job_description"));

@@ -1,6 +1,6 @@
 package com.siswagigs.controller;
 
-import com.siswagigs.model.Job;
+import com.siswagigs.model.Gig;
 import com.siswagigs.util.DBConnection;
 import java.io.IOException;
 import java.sql.Clob;
@@ -28,7 +28,7 @@ public class GigListServlet extends HttpServlet {
         if (keyword == null) keyword = "";
         if (category == null) category = "";
 
-        List<Job> gigs = new ArrayList<>();
+        List<Gig> gigs = new ArrayList<>();
         boolean hasKeyword = !keyword.trim().isEmpty();
         boolean hasCategory = !category.trim().isEmpty();
 
@@ -51,7 +51,7 @@ public class GigListServlet extends HttpServlet {
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
-                    Job gig = new Job();
+                    Gig gig = new Gig();
                     gig.setJobId(rs.getInt("job_id"));
                     gig.setJobTitle(rs.getString("job_title"));
                     gig.setJobType(rs.getString("job_type"));

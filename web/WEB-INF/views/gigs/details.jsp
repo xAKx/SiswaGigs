@@ -1,8 +1,8 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
-<%@page import="com.siswagigs.model.Job"%>
+<%@page import="com.siswagigs.model.Gig"%>
 <%
-    Job gig = (Job) request.getAttribute("gig");
+    Gig gig = (Gig) request.getAttribute("gig");
 %>
 <!DOCTYPE html>
 <html lang="en">
