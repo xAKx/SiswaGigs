@@ -85,6 +85,10 @@ RUN 'database/full_schema.sql';
 EXIT;
 ```
 
+The schema uses `VARCHAR(4000)` for long text fields and applies to fresh
+databases only. Existing databases are not migrated automatically. Create a
+new database and run `full_schema.sql` to use the updated schema.
+
 Create a GlassFish connection pool and bind it to `jdbc/SiswaGigs`. Use the
 same host, port and database as the connection used to run the SQL. The
 database name in the pool's `URL` and `DatabaseName` properties must match the
@@ -99,6 +103,11 @@ asadmin create-jdbc-connection-pool --restype javax.sql.DataSource --datasourcec
 asadmin create-jdbc-resource --connectionpoolid SiswaGigsPool jdbc/SiswaGigs
 asadmin ping-connection-pool SiswaGigsPool
 ```
+
+If you delete and recreate the database while GlassFish is running, flush the
+`SiswaGigsPool` connection pool or restart GlassFish. This clears connections
+that still point to the deleted database. Keep the pool's database name the
+same as the one used in the `CONNECT` command.
 
 Run the application from NetBeans and open
 `http://localhost:8080/SiswaGigs/register`. Public registration creates a
