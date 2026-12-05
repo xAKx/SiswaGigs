@@ -5,9 +5,7 @@
 <%
     List<Gig> gigs = (List<Gig>) request.getAttribute("gigs");
     String selectedCategory = (String) request.getAttribute("selectedCategory");
-    String keyword = (String) request.getAttribute("keyword");
     if (selectedCategory == null) selectedCategory = "";
-    if (keyword == null) keyword = "";
 %>
 <!DOCTYPE html>
 <html lang="en">
@@ -19,7 +17,7 @@
 </head>
 <body data-page="gigs">
 <a class="skip" href="#main">Skip to main content</a>
-<header class="top"><div class="bar"><a class="brand" href="${pageContext.request.contextPath}/dashboard">SiswaGigs</a><div class="menu-panel" id="menu-panel"><div class="menu-inner"><nav id="main-nav" class="main" aria-label="Main"><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a><a href="${pageContext.request.contextPath}/gigs" aria-current="page">Browse gigs</a><a href="${pageContext.request.contextPath}/gigs/create">Post a gig</a><a href="${pageContext.request.contextPath}/my-applications">My applications</a><a href="${pageContext.request.contextPath}/my-jobs">My jobs</a><a href="${pageContext.request.contextPath}/worklog">Work log</a><a href="${pageContext.request.contextPath}/wages">Wages</a></nav></div></div></div></header>
+<%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
 
 <main id="main">
 <h1>Browse gigs</h1>
@@ -28,7 +26,7 @@
 <form class="row" method="get" action="${pageContext.request.contextPath}/gigs" style="margin-bottom:1rem">
   <div style="flex:1;min-width:220px">
     <label for="q" class="help">Search gigs</label>
-    <input id="q" name="q" type="search" placeholder="e.g. poster, report" value="<%= keyword %>">
+    <input id="q" name="q" type="search" placeholder="e.g. poster, report" value="<c:out value='${keyword}' />">
   </div>
   <div style="min-width:180px">
     <label for="cat" class="help">Category</label>
@@ -48,13 +46,15 @@
 
 <div id="list">
 <% if (gigs != null && !gigs.isEmpty()) {
-     for (Gig g : gigs) { %>
-  <div class="card gig-item" data-title="<%= g.getJobTitle() %>" data-category="<%= g.getJobType() %>">
+     for (Gig g : gigs) {
+         pageContext.setAttribute("listedGig", g);
+%>
+  <div class="card gig-item" data-title="<c:out value='${listedGig.jobTitle}' />" data-category="<c:out value='${listedGig.jobType}' />">
     <div class="row sp">
-      <h2 style="margin:0"><a href="${pageContext.request.contextPath}/gigs/details?id=<%= g.getJobId() %>"><%= g.getJobTitle() %></a></h2>
-      <span class="badge"><%= g.getJobType() %></span>
+      <h2 style="margin:0"><a href="${pageContext.request.contextPath}/gigs/details?id=<%= g.getJobId() %>"><c:out value="${listedGig.jobTitle}" /></a></h2>
+      <span class="badge"><c:out value="${listedGig.jobType}" /></span>
     </div>
-    <p class="help"><%= g.getJobLocation() %> &middot; Posted by <%= g.getEmployerName() %></p>
+    <p class="help"><c:out value="${listedGig.jobLocation}" /> &middot; Posted by <c:out value="${listedGig.employerName}" /></p>
     <p>RM<%= String.format("%.2f", g.getHourlyRate()) %>/hr</p>
   </div>
 <%   }

@@ -1,4 +1,5 @@
 /* SiswaGigs styles */
+@import url("header.css");
 :root{--p:#5b21b6;--pd:#3b0f82;--pl:#f1eaff;--ink:#1d1830;--mut:#5c5670;--line:#e2dbf0;--bg:#faf8ff;--card:#fff;
 --ok:#14632f;--okb:#dcf5e4;--wn:#8a4b00;--wnb:#fdf0cc;--bd:#a61b1b;--bdb:#fde2e2;--in:#1d4a99;--inb:#e0ebff;--mb:#ececf2;
 --r:10px;--font:Frutiger,"Frutiger Linotype",Arial,sans-serif}
@@ -7,13 +8,6 @@ body{margin:0;font:16px/1.55 var(--font);color:var(--ink);background:var(--bg)}
 a{color:var(--p)}a:hover{color:var(--pd)}
 :focus-visible{outline:3px solid #1259aa;outline-offset:2px}
 .skip{position:absolute;left:-999px;top:0;background:#fff;padding:.5rem 1rem;z-index:99}.skip:focus{left:8px;top:8px}
-header.top{background:var(--p);color:#fff;position:sticky;top:0;z-index:20}
-.bar{max-width:1120px;margin:auto;display:flex;align-items:center;gap:1.25rem;padding:.6rem 1.25rem;flex-wrap:wrap}
-.brand{font-weight:800;font-size:1.3rem;color:#fff;text-decoration:none;letter-spacing:-.02em}
-nav.main{display:flex;gap:.25rem;flex-wrap:wrap;flex:1}
-nav.main a{color:#e9ddff;text-decoration:none;padding:.4rem .7rem;border-radius:8px;font-size:.95rem}
-nav.main a:hover{background:rgba(255,255,255,.14);color:#fff}
-nav.main a[aria-current=page]{background:#fff;color:var(--p);font-weight:600}
 .who{display:flex;gap:.6rem;align-items:center;font-size:.9rem}
 main{max-width:1120px;margin:auto;padding:1.5rem 1.25rem 3rem}
 .crumbs{font-size:.88rem;color:var(--mut);margin-bottom:.75rem}.crumbs a{color:var(--mut)}
@@ -68,13 +62,7 @@ footer.foot{text-align:center;color:var(--mut);font-size:.85rem;padding:1.5rem;b
  --p:#702082; --pd:#50165e; --pl:#f4eef7; --ink:#171c54;
  --mut:#505569; --line:#d6d9e3; --bg:#ffffff; --card:#ffffff; --r:5px;
 }
-header.top {position:relative;background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line)}
-.bar,main {max-width:1192px;padding-inline:clamp(18px,4vw,52px)}
-.bar {min-height:72px}
-.brand {color:var(--ink);font:bold 1.75rem var(--font);letter-spacing:-.045em}
-nav.main a,nav.main a[aria-current=page] {color:var(--ink);background:none}
-nav.main a[aria-current=page] {text-decoration:underline;text-underline-offset:6px}
-nav.main a:hover {background:var(--pl);color:var(--ink)}
+main {max-width:var(--site-content-width);padding-inline:var(--site-content-gutter)}
 .btn,input,select,textarea,.badge,.chip {border-radius:4px}
 .btn {border-width:1px;align-content:center}
 .who .btn:last-child {background:var(--p);color:white}
@@ -103,39 +91,10 @@ h2 {font-size:1.6rem}
 [hidden] {display:none!important}
 @media (max-width:1024px), (max-width:1366px) and (pointer:coarse){
  .board,.guide {grid-template-columns:1fr}.board {gap:2rem}
- .bar {gap:.5rem;justify-content:space-between;padding-block:.65rem}
- nav.main {order:3;flex-basis:100%}.g2,.g3,.g4 {grid-template-columns:1fr}
+ .g2,.g3,.g4 {grid-template-columns:1fr}
  .listing {grid-template-columns:minmax(0,1fr) auto;gap:.2rem .6rem}
  .listing>span {grid-column:1/-1}.listhead {align-items:end}.listhead .plain {flex-shrink:0}
  .guide {gap:.65rem}.intro h1 {font-size:clamp(2.9rem,10.5vw,5rem)}
-}
-
-.menu-toggle {display:none}
-.menu-panel,.menu-inner {display:contents}
-@media (max-width:1024px), (max-width:1366px) and (pointer:coarse) {
-  .public-home nav.main {display:none}
-  .menu-toggle {
-    display:grid;place-content:center;width:44px;height:44px;cursor:pointer;
-    color:var(--p);background:var(--pl);border:0;border-radius:4px;
-  }
-  .menu-toggle span,.menu-toggle::before,.menu-toggle::after {
-    content:"";display:block;width:22px;height:2px;background:currentColor;
-    transition:transform .2s ease,opacity .2s ease;
-  }
-  .menu-toggle {gap:4px}
-  .menu-toggle[aria-expanded="true"]::before {transform:translateY(6px) rotate(45deg)}
-  .menu-toggle[aria-expanded="true"] span {opacity:0}
-  .menu-toggle[aria-expanded="true"]::after {transform:translateY(-6px) rotate(-45deg)}
-  .menu-panel {flex-basis:100%;display:grid;grid-template-rows:1fr;transition:grid-template-rows .22s ease}
-  .menu-toggle:not([hidden])[aria-expanded="false"] + .menu-panel {grid-template-rows:0fr}
-  .menu-inner {display:block;min-height:0;overflow:hidden}
-  .menu-inner nav {flex-direction:column;border-top:1px solid var(--line);padding-block:.5rem}
-  .menu-inner nav a {display:flex;align-items:center;min-height:44px}
-  .menu-inner .who {border-top:1px solid var(--line);padding-block:.6rem}
-  .menu-inner form {margin-inline-start:auto}
-}
-@media (prefers-reduced-motion:reduce) {
-  .menu-panel,.menu-toggle span,.menu-toggle::before,.menu-toggle::after {transition:none}
 }
 
 .cell-label {display:none}

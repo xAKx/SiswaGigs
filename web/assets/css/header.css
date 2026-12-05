@@ -1,0 +1,162 @@
+:root {
+    --site-content-width: 1192px;
+    --site-content-gutter: clamp(18px, 4vw, 52px);
+    scrollbar-gutter: stable;
+}
+
+header.top {
+    position: relative;
+    z-index: 20;
+    background: #fff;
+    color: #171c54;
+    border-bottom: 1px solid #d6d9e3;
+}
+
+.bar {
+    --header-min-height: 72px;
+    --header-block-padding: 0.6rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    max-width: var(--site-content-width);
+    min-height: var(--header-min-height);
+    margin-inline: auto;
+    padding: var(--header-block-padding) var(--site-content-gutter);
+}
+
+.bar:has(> .header-account) {
+    column-gap: 0.85rem;
+}
+
+.brand {
+    color: inherit;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: normal;
+    letter-spacing: -0.045em;
+    text-decoration: none;
+}
+
+.header-nav {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.header-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 0.5rem;
+    border-radius: 4px;
+    color: inherit;
+    font-size: 0.95rem;
+    font-weight: 400;
+    line-height: 1.4;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.header-nav a:hover {
+    background: #f4eef7;
+    color: inherit;
+}
+
+.header-nav a[aria-current="page"] {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+}
+
+.header-guest-actions {
+    display: flex;
+    gap: 0.25rem;
+    margin-inline-start: auto;
+}
+
+.header-account {
+    display: flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: 0.65rem;
+    min-height: calc(var(--header-min-height) - 2 * var(--header-block-padding));
+    min-width: 0;
+    margin: 0 0 0 auto;
+}
+
+.header-account-name {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-height: 44px;
+    min-width: 0;
+    max-width: 19ch;
+    overflow-wrap: anywhere;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: right;
+    color: var(--p, #702082);
+    text-underline-offset: 3px;
+}
+
+.header-account-name:hover {
+    color: var(--pd, #50165e);
+}
+
+.header-account button {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0.6rem 1.1rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: var(--p, #702082);
+    color: #fff;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.25;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.header-account button:hover {
+    background: var(--pd, #50165e);
+}
+
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
+    .bar {
+        --header-block-padding: 0.65rem;
+        gap: 0.5rem;
+        justify-content: space-between;
+    }
+
+    .bar > .header-account {
+        flex: 1 1 9rem;
+        justify-content: flex-end;
+    }
+
+    .header-nav {
+        order: 3;
+        flex-basis: 100%;
+        flex-direction: column;
+        border-top: 1px solid #d6d9e3;
+        padding-block: 0.5rem;
+    }
+
+    .header-nav-guest {
+        flex-direction: row;
+    }
+}
+
+@media (max-width: 420px) {
+    .bar:has(> .header-account) > .brand {
+        font-size: 1.3rem;
+    }
+
+    .header-account button {
+        padding-inline: 0.75rem;
+    }
+}

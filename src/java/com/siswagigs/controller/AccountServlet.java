@@ -25,7 +25,6 @@ public class AccountServlet extends HttpServlet {
             return;
         }
         request.setAttribute("user", user);
-        request.setAttribute("csrfToken", UserSession.csrfToken(session));
         request.getRequestDispatcher("/WEB-INF/views/auth/account.jsp").forward(request, response);
     }
 }

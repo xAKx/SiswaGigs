@@ -1,6 +1,7 @@
 package com.siswagigs.controller;
 
 import com.siswagigs.model.Gig;
+import com.siswagigs.model.SessionUser;
 import com.siswagigs.security.UserSession;
 import com.siswagigs.util.DBConnection;
 import java.io.IOException;
@@ -13,6 +14,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 @WebServlet(name = "GigDetailsServlet", urlPatterns = {"/gigs/details"})
 public class GigDetailsServlet extends HttpServlet {
@@ -66,7 +68,15 @@ public class GigDetailsServlet extends HttpServlet {
         }
 
         request.setAttribute("gig", gig);
-        request.setAttribute("csrfToken", UserSession.csrfToken(request.getSession()));
+        HttpSession session = request.getSession(false);
+        SessionUser viewer = UserSession.get(session);
+        boolean acceptingApplications = "Open".equalsIgnoreCase(gig.getJobStatus());
+        request.setAttribute("viewer", viewer);
+        request.setAttribute("acceptingApplications", acceptingApplications);
+        if (viewer != null && acceptingApplications) {
+            request.setAttribute("csrfToken", UserSession.csrfToken(session));
+        }
+        response.setHeader("Cache-Control", "no-store");
         request.getRequestDispatcher("/WEB-INF/views/gigs/details.jsp").forward(request, response);
     }
 }

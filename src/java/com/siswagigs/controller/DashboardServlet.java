@@ -54,7 +54,7 @@ public class DashboardServlet extends HttpServlet {
 
             // STEP 2: Retrieve student profile
             String profileSQL =
-                "SELECT USER_ID, FULL_NAME, EMAIL, ROLE " +
+                "SELECT FULL_NAME, ROLE " +
                 "FROM USERS WHERE USER_ID = ?";
 
             try (PreparedStatement ps =
@@ -64,9 +64,7 @@ public class DashboardServlet extends HttpServlet {
 
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
-                        profile.put("userId", rs.getInt("USER_ID"));
                         profile.put("name", rs.getString("FULL_NAME"));
-                        profile.put("email", rs.getString("EMAIL"));
                         profile.put("role", rs.getString("ROLE"));
                     }
                 }

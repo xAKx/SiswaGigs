@@ -10,16 +10,7 @@
     <link rel="stylesheet" href="assets/css/style.css"> 
 </head>
 <body>
-    <header class="top">
-        <div class="bar">
-            <a class="brand" href="AdminServlet">SiswaGigs Admin</a>
-            <nav class="main">
-                <a href="AdminServlet">Dashboard</a>
-                <a href="ManageUsersServlet" aria-current="page">Users</a>
-                <a href="ModerateJobServlet">Moderate Jobs</a>
-            </nav>
-        </div>
-    </header>
+    <%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
 
     <main>
         <h1>Manage Users</h1>
@@ -59,6 +50,7 @@
                         <td>
                             <span class="cell-label">Action</span>
                             <form action="ManageUsersServlet" method="POST" style="margin:0;">
+                                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
                                 <input type="hidden" name="action" value="delete">
                                 <input type="hidden" name="userId" value="<%= u.getUserId() %>">
                                 <button type="submit" class="btn danger sm" onclick="return confirm('Delete user?');">

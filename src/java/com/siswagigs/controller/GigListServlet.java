@@ -78,6 +78,7 @@ public class GigListServlet extends HttpServlet {
         request.setAttribute("gigs", gigs);
         request.setAttribute("keyword", keyword);
         request.setAttribute("selectedCategory", category);
+        response.setHeader("Cache-Control", "no-store");
         request.getRequestDispatcher("/WEB-INF/views/gigs/list.jsp").forward(request, response);
     }
 

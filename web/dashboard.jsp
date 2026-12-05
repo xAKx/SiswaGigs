@@ -7,16 +7,7 @@
     <link rel="stylesheet" href="assets/css/style.css"> 
 </head>
 <body>
-    <header class="top">
-        <div class="bar">
-            <a class="brand" href="AdminServlet">SiswaGigs Admin</a>
-            <nav class="main">
-                <a href="AdminServlet" aria-current="page">Dashboard</a>
-                <a href="ManageUsersServlet">Users</a>
-                <a href="ModerateJobServlet">Moderate Jobs</a>
-            </nav>
-        </div>
-    </header>
+    <%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
 
     <main>
         <h1>Platform Overview</h1>

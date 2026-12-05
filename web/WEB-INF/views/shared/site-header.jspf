@@ -1,0 +1,57 @@
+<%@ page import="com.siswagigs.model.SessionUser,com.siswagigs.security.UserSession,javax.servlet.RequestDispatcher,javax.servlet.http.HttpSession" %>
+<%@ taglib prefix="account" uri="http://java.sun.com/jsp/jstl/core" %>
+<%
+    HttpSession headerSession = request.getSession(false);
+    SessionUser headerUser = UserSession.get(headerSession);
+    String headerPath = (String) request.getAttribute(RequestDispatcher.FORWARD_SERVLET_PATH);
+    pageContext.setAttribute("headerPath", headerPath == null ? request.getServletPath() : headerPath);
+    pageContext.setAttribute("headerAdmin", headerUser != null && "ADMIN".equalsIgnoreCase(headerUser.getRole()));
+    if (headerUser != null) {
+        response.setHeader("Cache-Control", "no-store");
+        pageContext.setAttribute("headerAccountUser", headerUser);
+        pageContext.setAttribute("headerLogoutToken", UserSession.csrfToken(headerSession));
+    }
+%>
+<header class="top">
+    <div class="bar">
+        <a class="brand" href="${pageContext.request.contextPath}/">${headerAdmin ? 'SiswaGigs Admin' : 'SiswaGigs'}</a>
+
+        <account:choose>
+            <account:when test="${headerAdmin}">
+                <nav class="header-nav" aria-label="Main">
+                    <a href="${pageContext.request.contextPath}/AdminServlet" aria-current="${headerPath eq '/AdminServlet' or headerPath eq '/my-admin' or headerPath eq '/dashboard.jsp' ? 'page' : 'false'}">Dashboard</a>
+                    <a href="${pageContext.request.contextPath}/ManageUsersServlet" aria-current="${headerPath eq '/ManageUsersServlet' or headerPath eq '/users.jsp' ? 'page' : 'false'}">Users</a>
+                    <a href="${pageContext.request.contextPath}/ModerateJobServlet" aria-current="${headerPath eq '/ModerateJobServlet' or headerPath eq '/jobs.jsp' ? 'page' : 'false'}">Moderate Jobs</a>
+                </nav>
+            </account:when>
+            <account:when test="${not empty headerAccountUser}">
+                <nav class="header-nav" aria-label="Main">
+                    <a href="${pageContext.request.contextPath}/dashboard" aria-current="${headerPath eq '/dashboard' ? 'page' : 'false'}">Dashboard</a>
+                    <a href="${pageContext.request.contextPath}/gigs" aria-current="${headerPath eq '/gigs' or headerPath eq '/gigs/details' ? 'page' : 'false'}">Browse gigs</a>
+                    <a href="${pageContext.request.contextPath}/gigs/create" aria-current="${headerPath eq '/gigs/create' ? 'page' : 'false'}">Post a gig</a>
+                    <a href="${pageContext.request.contextPath}/my-applications" aria-current="${headerPath eq '/my-applications' ? 'page' : 'false'}">My applications</a>
+                    <a href="${pageContext.request.contextPath}/my-jobs" aria-current="${headerPath eq '/my-jobs' or headerPath eq '/gigs/edit' or headerPath eq '/received-applications' ? 'page' : 'false'}">My jobs</a>
+                    <a href="${pageContext.request.contextPath}/worklog" aria-current="${headerPath eq '/worklog' ? 'page' : 'false'}">Work log</a>
+                    <a href="${pageContext.request.contextPath}/wages" aria-current="${headerPath eq '/wages' ? 'page' : 'false'}">Wages</a>
+                </nav>
+            </account:when>
+            <account:otherwise>
+                <nav class="header-nav header-nav-guest" aria-label="Main">
+                    <a href="${pageContext.request.contextPath}/gigs" aria-current="${headerPath eq '/gigs' or headerPath eq '/gigs/details' ? 'page' : 'false'}">Browse gigs</a>
+                    <div class="header-guest-actions">
+                        <a href="${pageContext.request.contextPath}/login" aria-current="${headerPath eq '/login' ? 'page' : 'false'}">Log in</a>
+                        <a href="${pageContext.request.contextPath}/register" aria-current="${headerPath eq '/register' ? 'page' : 'false'}">Create an account</a>
+                    </div>
+                </nav>
+            </account:otherwise>
+        </account:choose>
+
+        <account:if test="${not empty headerAccountUser}">
+            <form class="header-account" action="${pageContext.request.contextPath}/logout" method="post">
+                <a class="header-account-name" href="${pageContext.request.contextPath}/account"><account:out value="${headerAccountUser.fullName}" /></a>
+                <input type="hidden" name="csrfToken" value="<account:out value='${headerLogoutToken}' />">
+                <button type="submit">Log out</button>
+            </form>
+        </account:if>
+    </div>
+</header>

@@ -9,9 +9,7 @@
         <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/auth.css">
     </head>
     <body>
-        <header class="site-header">
-            <a href="${pageContext.request.contextPath}/">SiswaGigs</a>
-        </header>
+        <%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
         <main class="account-card">
             <c:choose>
                 <c:when test="${registrationComplete}">

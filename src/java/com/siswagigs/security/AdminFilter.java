@@ -1,5 +1,6 @@
 package com.siswagigs.security;
 
+import com.siswagigs.model.SessionUser;
 import java.io.IOException;
 import javax.servlet.Filter;
 import javax.servlet.FilterChain;
@@ -12,7 +13,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
-@WebFilter(urlPatterns = {"/AdminServlet", "/ManageUsersServlet", "/ModerateJobServlet"})
+@WebFilter(urlPatterns = {
+    "/AdminServlet", "/my-admin", "/ManageUsersServlet", "/ModerateJobServlet",
+    "/dashboard.jsp", "/users.jsp", "/jobs.jsp"
+})
 public class AdminFilter implements Filter {
 
     @Override
@@ -22,35 +26,20 @@ public class AdminFilter implements Filter {
         HttpServletRequest req = (HttpServletRequest) request;
         HttpServletResponse res = (HttpServletResponse) response;
         HttpSession session = req.getSession(false);
+        SessionUser user = UserSession.get(session);
+        res.setHeader("Cache-Control", "no-store");
 
-        // Assuming Raziq stores the user in session under "authenticatedUser"
-        // (If he uses a different name, change "authenticatedUser" below)
-        Object userObj = (session != null) ? session.getAttribute("authenticatedUser") : null;
-
-        boolean isAdmin = false;
-        
-        if (userObj != null) {
-            // We have to cast it to check the role. 
-            // If your team doesn't have a SessionUser class in this new project, 
-            // you can change this to check a String role from the session directly.
-            try {
-                // Assuming your team uses a class with a getRole() method
-                java.lang.reflect.Method getRoleMethod = userObj.getClass().getMethod("getRole");
-                String role = (String) getRoleMethod.invoke(userObj);
-                if ("ADMIN".equalsIgnoreCase(role) || "admin".equalsIgnoreCase(role)) {
-                    isAdmin = true;
-                }
-            } catch (Exception e) {
-                // If reflection fails, just check if it's stored as a string
-                isAdmin = "ADMIN".equalsIgnoreCase(String.valueOf(userObj));
-            }
+        if (user == null || !"ADMIN".equalsIgnoreCase(user.getRole())) {
+            res.sendRedirect(req.getContextPath() + "/index.html");
+            return;
         }
-
-        if (isAdmin) {
-            chain.doFilter(request, response);
-        } else {
-            res.sendRedirect(req.getContextPath() + "/index.html"); // Send unauthorized users home
+        if ("POST".equals(req.getMethod())
+                && !UserSession.hasValidCsrfToken(session, req.getParameter("csrfToken"))) {
+            res.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF token.");
+            return;
         }
+        req.setAttribute("csrfToken", UserSession.csrfToken(session));
+        chain.doFilter(request, response);
     }
 
     @Override public void init(FilterConfig filterConfig) throws ServletException {}
