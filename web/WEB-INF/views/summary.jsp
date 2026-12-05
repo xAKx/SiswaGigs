@@ -86,7 +86,7 @@
     <!-- NAVIGATION BAR -->
 
     <a class="skip" href="#main">Skip to main content</a>
-<header class="top"><div class="bar"><a class="brand" href="${pageContext.request.contextPath}/dashboard">SiswaGigs</a><div class="menu-panel" id="menu-panel"><div class="menu-inner"><nav id="main-nav" class="main" aria-label="Main"><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a><a href="${pageContext.request.contextPath}/gigs">Browse gigs</a><a href="${pageContext.request.contextPath}/gigs/create">Post a gig</a><a href="${pageContext.request.contextPath}/my-applications">My applications</a><a href="${pageContext.request.contextPath}/my-jobs">My jobs</a><a href="${pageContext.request.contextPath}/worklog">Work log</a><a href="${pageContext.request.contextPath}/wages" aria-current="page">Wages</a></nav></div></div></div></header>
+<%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
 
     <!-- MAIN CONTENT -->
 
@@ -132,18 +132,9 @@
 
         <section class="dashboard-section">
 
-            <div class="panel-heading">
-
-                <div>
-
-                    <h2>Payment History</h2>
-
-                    <p>
-                        View recorded net wages from your applications.
-                    </p>
-
-                </div>
-
+            <div class="wage-history-heading">
+                <h2>Payment History</h2>
+                <p>View recorded net wages from your applications.</p>
             </div>
 
             <!-- PAYMENT STATUS FILTER -->
@@ -152,53 +143,19 @@
                   method="GET"
                   class="filter-form">
 
-                <label for="status">
-                    Filter by status:
-                </label>
+                <div class="filter-field">
+                    <label for="status">Filter by status:</label>
+                    <select name="status" id="status" class="filter-select">
+                        <option value="ALL" <%= "ALL".equals(filter) ? "selected" : "" %>>All Payments</option>
+                        <option value="PAID" <%= "PAID".equals(filter) ? "selected" : "" %>>Paid</option>
+                        <option value="PENDING" <%= "PENDING".equals(filter) ? "selected" : "" %>>Pending</option>
+                    </select>
+                </div>
 
-                <select name="status"
-                        id="status"
-                        class="filter-select">
-
-                    <option value="ALL"
-                        <%= "ALL".equals(filter)
-                            ? "selected" : "" %>>
-
-                        All Payments
-
-                    </option>
-
-                    <option value="PAID"
-                        <%= "PAID".equals(filter)
-                            ? "selected" : "" %>>
-
-                        Paid
-
-                    </option>
-
-                    <option value="PENDING"
-                        <%= "PENDING".equals(filter)
-                            ? "selected" : "" %>>
-
-                        Pending
-
-                    </option>
-
-                </select>
-
-                <button type="submit"
-                        class="btn">
-
-                    Filter
-
-                </button>
-
-                <a href="<%= ctx %>/wages"
-                   class="btn alt">
-
-                    Reset
-
-                </a>
+                <div class="filter-actions">
+                    <button type="submit" class="btn">Filter</button>
+                    <a href="<%= ctx %>/wages" class="btn alt">Reset</a>
+                </div>
 
             </form>
 
@@ -294,35 +251,26 @@
 
         <!-- PAYMENT INFORMATION -->
 
-        <section class="dashboard-section">
-
-            <div class="card">
-
-                <h2>Payment Information</h2>
-
-                <p>
-                    Total earnings include recorded payments
-                    from your recorded work logs.
-                </p>
-
-                <p>
-                    Pending payments are wages that have not
-                    been paid yet.
-                </p>
-
-                <p>
-                    Paid payments are wages recorded as
-                    successfully paid.
-                </p>
-
-            </div>
-
+        <section class="dashboard-section card wage-payment-info">
+            <h2>Payment Information</h2>
+            <p>
+                Total earnings include recorded payments
+                from your recorded work logs.
+            </p>
+            <p>
+                Pending payments are wages that have not
+                been paid yet.
+            </p>
+            <p>
+                Paid payments are wages recorded as
+                successfully paid.
+            </p>
         </section>
 
         <!-- BACK TO DASHBOARD -->
 
         <a href="<%= ctx %>/dashboard"
-           class="btn alt">
+           class="btn alt wage-back-link">
 
             Back to Dashboard
 

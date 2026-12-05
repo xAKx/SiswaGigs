@@ -18,8 +18,7 @@ import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-import com.siswagigs.model.SessionUser;
-import com.siswagigs.security.UserSession;
+import javax.servlet.http.HttpSession;
 
 @WebServlet(name = "ApplyGigServlet", urlPatterns = {"/apply-gig"})
 public class ApplyGigServlet extends HttpServlet {
@@ -28,9 +27,14 @@ public class ApplyGigServlet extends HttpServlet {
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
 
-        SessionUser currentUser = UserSession.get(request.getSession(false));
+        HttpSession session = request.getSession(false);
+        SessionUser currentUser = UserSession.get(session);
         if (currentUser == null) {
             response.sendRedirect(request.getContextPath() + "/login");
+            return;
+        }
+        if (!UserSession.hasValidCsrfToken(session, request.getParameter("csrfToken"))) {
+            response.sendError(HttpServletResponse.SC_FORBIDDEN, "Invalid CSRF token.");
             return;
         }
         int userId = currentUser.getUserId();

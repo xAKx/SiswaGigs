@@ -29,8 +29,9 @@ public class LoginServlet extends HttpServlet {
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         response.setHeader("Cache-Control", "no-store");
-        if (UserSession.get(request.getSession(false)) != null) {
-            response.sendRedirect(request.getContextPath() + "/account");
+        SessionUser user = UserSession.get(request.getSession(false));
+        if (user != null) {
+            response.sendRedirect(request.getContextPath() + landingPath(request, user));
             return;
         }
         showLogin(request, response, HttpServletResponse.SC_OK, null);
@@ -42,8 +43,9 @@ public class LoginServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         response.setHeader("Cache-Control", "no-store");
         HttpSession session = request.getSession(false);
-        if (UserSession.get(session) != null) {
-            redirectToAccount(request, response);
+        SessionUser user = UserSession.get(session);
+        if (user != null) {
+            redirectAfterLogin(request, response, user);
             return;
         }
         if (!UserSession.hasValidCsrfToken(session, request.getParameter("csrfToken"))) {
@@ -64,7 +66,6 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        SessionUser user;
         try {
             user = authenticate(email, password);
         } catch (SQLException | GeneralSecurityException ex) {
@@ -79,13 +80,7 @@ public class LoginServlet extends HttpServlet {
         }
 
         UserSession.signIn(request, session, user);
-        
-        // Check if the user is an Admin to redirect them to the Admin Dashboard
-        if ("ADMIN".equalsIgnoreCase(user.getRole())) {
-            response.sendRedirect(request.getContextPath() + "/AdminServlet");
-        } else {
-            redirectToAccount(request, response);
-        }
+        redirectAfterLogin(request, response, user);
     }
 
     private SessionUser authenticate(String email, String password)
@@ -113,13 +108,32 @@ public class LoginServlet extends HttpServlet {
     private void showLogin(HttpServletRequest request, HttpServletResponse response,
             int status, String error) throws ServletException, IOException {
         request.setAttribute("csrfToken", UserSession.csrfToken(request.getSession()));
+        request.setAttribute("gigId", requestedGigId(request));
         request.setAttribute("error", error);
         response.setStatus(status);
         request.getRequestDispatcher("/WEB-INF/views/auth/login.jsp").forward(request, response);
     }
 
-    private void redirectToAccount(HttpServletRequest request, HttpServletResponse response) {
+    private static String landingPath(HttpServletRequest request, SessionUser user) {
+        if ("ADMIN".equalsIgnoreCase(user.getRole())) {
+            return "/AdminServlet";
+        }
+        Integer gigId = requestedGigId(request);
+        return gigId == null ? "/dashboard" : "/gigs/details?id=" + gigId;
+    }
+
+    private static Integer requestedGigId(HttpServletRequest request) {
+        try {
+            int gigId = Integer.parseInt(request.getParameter("gigId"));
+            return gigId > 0 ? gigId : null;
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private void redirectAfterLogin(HttpServletRequest request, HttpServletResponse response,
+            SessionUser user) {
         response.setStatus(HttpServletResponse.SC_SEE_OTHER);
-        response.setHeader("Location", request.getContextPath() + "/account");
+        response.setHeader("Location", request.getContextPath() + landingPath(request, user));
     }
 }

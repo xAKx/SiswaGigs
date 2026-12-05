@@ -19,7 +19,7 @@ public class LogoutServlet extends HttpServlet {
         if (UserSession.get(session) != null) {
             if (!UserSession.hasValidCsrfToken(session, request.getParameter("csrfToken"))) {
                 response.sendError(HttpServletResponse.SC_FORBIDDEN,
-                        "This form expired. Reopen your account page and try again.");
+                        "This form expired. Reload the page and try again.");
                 return;
             }
             session.invalidate();

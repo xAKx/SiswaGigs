@@ -9,9 +9,7 @@
         <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/auth.css">
     </head>
     <body>
-        <header class="site-header">
-            <a href="${pageContext.request.contextPath}/">SiswaGigs</a>
-        </header>
+        <%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
         <main class="account-card">
             <h1>Your account</h1>
             <p>Welcome, <c:out value="${user.fullName}" />.</p>
@@ -21,11 +19,7 @@
                 <dt>Role</dt>
                 <dd><c:out value="${user.role}" /></dd>
             </dl>
-            <form action="${pageContext.request.contextPath}/logout" method="post">
-                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
-                <button class="button" type="submit">Log out</button>
-                <a class="secondary-link" href="${pageContext.request.contextPath}/profile">Edit profile</a>
-            </form>
+            <a class="button" href="${pageContext.request.contextPath}/profile">Edit profile</a>
         </main>
     </body>
 </html>

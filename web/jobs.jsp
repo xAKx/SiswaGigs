@@ -1,6 +1,7 @@
 <%@page import="java.util.List"%>
 <%@page import="com.siswagigs.model.Job"%>
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -9,16 +10,7 @@
     <link rel="stylesheet" href="assets/css/style.css"> 
 </head>
 <body>
-    <header class="top">
-        <div class="bar">
-            <a class="brand" href="AdminServlet">SiswaGigs Admin</a>
-            <nav class="main">
-                <a href="AdminServlet">Dashboard</a>
-                <a href="ManageUsersServlet">Users</a>
-                <a href="ModerateJobServlet" aria-current="page">Moderate Jobs</a>
-            </nav>
-        </div>
-    </header>
+    <%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
 
     <main>
         <h1>Moderate Jobs</h1>
@@ -52,6 +44,7 @@
                             <span class="cell-label">Action</span>
                             <% if (!j.getStatus().equalsIgnoreCase("Hidden")) { %>
                                 <form action="ModerateJobServlet" method="POST" style="margin:0;">
+                                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
                                     <input type="hidden" name="action" value="hide">
                                     <input type="hidden" name="jobId" value="<%= j.getJobId() %>">
                                     <button type="submit" class="btn danger sm" onclick="return confirm('Hide this job?');">

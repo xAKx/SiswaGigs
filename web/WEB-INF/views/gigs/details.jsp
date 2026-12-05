@@ -14,7 +14,7 @@
 </head>
 <body data-page="gigs/details">
 <a class="skip" href="#main">Skip to main content</a>
-<header class="top"><div class="bar"><a class="brand" href="${pageContext.request.contextPath}/dashboard">SiswaGigs</a><div class="menu-panel" id="menu-panel"><div class="menu-inner"><nav id="main-nav" class="main" aria-label="Main"><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a><a href="${pageContext.request.contextPath}/gigs" aria-current="page">Browse gigs</a><a href="${pageContext.request.contextPath}/gigs/create">Post a gig</a><a href="${pageContext.request.contextPath}/my-applications">My applications</a><a href="${pageContext.request.contextPath}/my-jobs">My jobs</a><a href="${pageContext.request.contextPath}/worklog">Work log</a><a href="${pageContext.request.contextPath}/wages">Wages</a></nav></div></div></div></header>
+<%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
 
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${pageContext.request.contextPath}/gigs">Browse gigs</a> &rsaquo; <span aria-current="page">Gig details</span></nav>
@@ -34,36 +34,45 @@
 <div class="grid g2" style="--desktop-columns:1fr 320px">
   <div class="card">
     <div class="row sp">
-      <h1><%= gig.getJobTitle() %></h1>
-      <span class="badge b-ok"><%= gig.getJobStatus() %></span>
+      <h1><c:out value="${gig.jobTitle}" /></h1>
+      <span class="badge ${acceptingApplications ? 'b-ok' : 'b-mb'}"><c:out value="${gig.jobStatus}" /></span>
     </div>
-    <p class="help">Posted by <span id="poster"><%= gig.getEmployerName() %></span> &middot; <%= gig.getJobLocation() %></p>
+    <p class="help">Posted by <span id="poster"><c:out value="${gig.employerName}" /></span> &middot; <c:out value="${gig.jobLocation}" /></p>
 
     <h2>Description</h2>
-    <p><%= gig.getJobDescription() %></p>
+    <p><c:out value="${gig.jobDescription}" /></p>
   </div>
 
   <aside class="card" aria-label="Gig summary">
     <table style="min-width:0">
       <tr><th scope="row">Hourly rate</th><td class="rate">RM<%= String.format("%.2f", gig.getHourlyRate()) %><small>/hr</small></td></tr>
-      <tr><th scope="row">Category</th><td><%= gig.getJobType() %></td></tr>
+      <tr><th scope="row">Category</th><td><c:out value="${gig.jobType}" /></td></tr>
       <tr><th scope="row">Deadline</th><td><%= gig.getApplicationDeadline() %></td></tr>
       <tr><th scope="row">Required Hours</th><td><%= gig.getRequiredHours() %> hours</td></tr>
     </table>
-    <p class="help">Applying is free. The poster can accept or reject you, and you will see the result under My applications.</p>
-
-    <form method="post" action="${pageContext.request.contextPath}/apply-gig">
-      <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
-      <input type="hidden" name="job_id" value="<%= gig.getJobId() %>">
-      
-      <div class="f">
-        <label for="cover_letter">Cover letter</label>
-        <!-- I removed 'required' here to stop the browser from silently blocking it -->
-        <textarea id="cover_letter" name="cover_letter" rows="4"></textarea>
-      </div>
-      
-      <button class="btn" type="submit" style="width:100%">Apply for this gig</button>
-    </form>
+    <c:choose>
+      <c:when test="${not acceptingApplications}">
+        <p class="help">This gig is no longer accepting applications.</p>
+      </c:when>
+      <c:when test="${empty viewer}">
+        <c:url var="loginToApply" value="/login">
+          <c:param name="gigId" value="${gig.jobId}" />
+        </c:url>
+        <p><a class="btn" href="${loginToApply}">Log in to apply</a></p>
+      </c:when>
+      <c:otherwise>
+        <p class="help">Track your application under My applications.</p>
+        <form method="post" action="${pageContext.request.contextPath}/apply-gig">
+          <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
+          <input type="hidden" name="job_id" value="<%= gig.getJobId() %>">
+          <div class="f">
+            <label for="cover_letter">Cover letter</label>
+            <textarea id="cover_letter" name="cover_letter" rows="4"></textarea>
+          </div>
+          <button class="btn" type="submit" style="width:100%">Apply for this gig</button>
+        </form>
+      </c:otherwise>
+    </c:choose>
   </aside>
 </div>
 <% } else { %>

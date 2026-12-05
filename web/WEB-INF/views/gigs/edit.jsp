@@ -14,7 +14,7 @@
 </head>
 <body data-page="gigs/edit">
 <a class="skip" href="#main">Skip to main content</a>
-<header class="top"><div class="bar"><a class="brand" href="${pageContext.request.contextPath}/dashboard">SiswaGigs</a><div class="menu-panel" id="menu-panel"><div class="menu-inner"><nav id="main-nav" class="main" aria-label="Main"><a href="${pageContext.request.contextPath}/dashboard">Dashboard</a><a href="${pageContext.request.contextPath}/gigs">Browse gigs</a><a href="${pageContext.request.contextPath}/gigs/create">Post a gig</a><a href="${pageContext.request.contextPath}/my-applications">My applications</a><a href="${pageContext.request.contextPath}/my-jobs" aria-current="page">My jobs</a><a href="${pageContext.request.contextPath}/worklog">Work log</a><a href="${pageContext.request.contextPath}/wages">Wages</a></nav></div></div></div></header>
+<%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
 
 <main id="main">
 <nav class="crumbs" aria-label="Breadcrumb"><a href="${pageContext.request.contextPath}/my-jobs">My jobs</a> &rsaquo; <span aria-current="page">Edit gig</span></nav>

@@ -9,9 +9,7 @@
         <link rel="stylesheet" href="${pageContext.request.contextPath}/assets/css/auth.css">
     </head>
     <body>
-        <header class="site-header">
-            <a href="${pageContext.request.contextPath}/">SiswaGigs</a>
-        </header>
+        <%@ include file="/WEB-INF/views/shared/site-header.jspf" %>
         <main class="account-card">
             <h1>Log in to SiswaGigs</h1>
             <c:if test="${not empty error}">
@@ -19,6 +17,9 @@
             </c:if>
             <form action="${pageContext.request.contextPath}/login" method="post">
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}' />">
+                <c:if test="${not empty gigId}">
+                    <input type="hidden" name="gigId" value="<c:out value='${gigId}' />">
+                </c:if>
                 <div class="field">
                     <label for="email">UiTM email</label>
                     <input id="email" name="email" type="email" maxlength="100"
