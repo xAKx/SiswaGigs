@@ -1,120 +1,105 @@
-\# Siswa-Gigs — CSC584
-
-
+# SiswaGigs (CSC584)
 
 Java web application using manual JavaBean/JSP/Servlet MVC.
 
+## Required software
 
+- NetBeans 8.2 with Java EE support
+- JDK 8
+- GlassFish 4.1.1 with Java DB
+- Java EE 7 Web
+- Ant-based project with no selected frameworks
 
-\## Required software
+## Run locally
 
+1. Clone the [SiswaGigs repository](https://github.com/xAKx/SiswaGigs).
+2. In NetBeans, choose **File → Open Project** and open the cloned folder.
+3. Select your local JDK 8 platform and GlassFish 4.1.1 server.
+4. Confirm the context path is `/SiswaGigs`.
+5. [Start Java DB in NetBeans](#start-java-db-in-netbeans). For a new local setup,
+   [create the database and tables](#set-up-the-database-once) before running the app.
+6. Run **Clean and Build**, then **Run**.
+7. Open [SiswaGigs](http://localhost:8080/SiswaGigs/). Adjust the port if your
+   GlassFish server uses a different one.
 
+## Start Java DB in NetBeans
 
-\- NetBeans 8.2 with Java EE support
+1. Open **Window → Services** and expand **Databases**.
+2. Right-click **Java DB** and choose **Start Server**.
+3. Run SiswaGigs once Java DB is running. Repeat this startup step after
+   restarting your computer.
 
-\- JDK 8
+If NetBeans asks you to configure Java DB, right-click **Java DB** and open
+**Properties**. Set **Java DB Installation** to the `javadb` folder inside your
+GlassFish installation. Set **Database Location** to the parent folder of your
+existing Derby database, or to the folder where you want NetBeans to create it.
 
-\- GlassFish 4.1.1
+## Set up the database once
 
-\- Java EE 7 Web
+The default database in this checkout is `SiswaGigsIntegratedDB` on port
+`1527`. If your team already configured a database with a different name,
+reuse that database and keep the NetBeans connection and GlassFish pool pointed
+at the same name.
 
-\- Ant-based project with no selected frameworks
+1. With Java DB running, right-click **Java DB → Create Database** if you need
+   a new database. Use `SiswaGigsIntegratedDB` and the default project user
+   `app`. Use the same local password in NetBeans and the GlassFish pool.
+2. Under **Databases**, right-click the connection and choose **Connect**. If
+   there is no connection, choose **New Connection** and use **Java DB (Network)**
+   with `jdbc:derby://localhost:1527/SiswaGigsIntegratedDB`.
+3. For an empty database, open [`database/full_schema.sql`](database/full_schema.sql)
+   from NetBeans' **Files** tab. Select the database connection in the SQL
+   editor and run the entire script once.
+4. Refresh **APP → Tables**. Check that `USERS`, `EMPLOYER`, `JOB`,
+   `APPLICATION`, and `WAGE` exist. The same script creates the skill tables.
+   Use the existing tables if the database already has them.
 
+### Check the GlassFish connection
 
+The project declares `SiswaGigsPool` and `jdbc/SiswaGigs` in
+[`glassfish-resources.xml`](web/WEB-INF/glassfish-resources.xml).
 
-\## Run locally
+1. In NetBeans, start GlassFish under **Services → Servers**, then open the
+   [GlassFish Admin Console](http://localhost:4848/). Use your configured admin
+   port if it differs.
+2. Under **Resources → JDBC → JDBC Connection Pools**, open `SiswaGigsPool` and
+   click **Ping**. If the pool is missing, create it with resource type
+   `javax.sql.DataSource` and datasource class
+   `org.apache.derby.jdbc.ClientDataSource`. Set the host, port, database name,
+   user and password to match the NetBeans database connection. If the pool has
+   a `URL` property, use the same Derby URL as the NetBeans connection.
+   For a local Derby database with authentication disabled, use a non-empty
+   placeholder for the pool password.
+3. Under **Resources → JDBC → JDBC Resources**, confirm `jdbc/SiswaGigs` points
+   to `SiswaGigsPool`. Create that resource if it is missing.
 
+## Test registration, login and logout
 
-
-1\. Clone https://github.com/xAKx/SiswaGigs.git.
-
-2\. Open the cloned folder using File > Open Project in NetBeans.
-
-3\. Select your local JDK 8 platform.
-
-4\. Register and select your local GlassFish 4.1.1 server.
-
-5\. Confirm the context path is /SiswaGigs.
-
-6\. Run Clean and Build, then Run.
-
-7\. Open http://localhost:8080/SiswaGigs/ (adjust the port if necessary).
-
-
-
-\## Team workflow
-
-
-
-Create a separate branch for each task.
-
-Build and test your changes locally.
-
-Push your branch and open a pull request for teammate review.
-
-- contributor:
-- akmal
-- iqmal
-- dany
-- faiz
-- raziq
-
-## Registration setup
-
-Start GlassFish. Run the `asadmin` commands from a Command Prompt in
-`GLASSFISH_HOME/bin` or with that folder on your PATH. To start a local
-Java DB network server, run the following command.
-
-```text
-asadmin start-database --dbhost 127.0.0.1
-```
-
-From the project folder, open Derby's `ij` tool with
-`java -jar "GLASSFISH_HOME/javadb/lib/derbyrun.jar" ij` and replace
-`GLASSFISH_HOME` with your install path. Use your team's local database name
-in place of `SiswaGigsDB` if it differs. For a fresh database, connect as the
-same user as the GlassFish pool and run `database/full_schema.sql` once. The
-script creates all application tables in dependency order: `USERS`, then
-`EMPLOYER`, then `JOB`, followed by `APPLICATION` and `WAGE`. It also creates
-the skill tables after their prerequisite tables. Do not run the partial SQL
-scripts on top of this schema.
-
-```sql
-CONNECT 'jdbc:derby://127.0.0.1:1527/SiswaGigsDB;create=true';
-RUN 'database/full_schema.sql';
-EXIT;
-```
-
-Create a GlassFish connection pool and bind it to `jdbc/SiswaGigs`. Use the
-same host, port and database as the connection used to run the SQL. The
-database name in the pool's `URL` and `DatabaseName` properties must match the
-name in the `CONNECT` URL above. The commands below use Derby's default local
-`APP` schema. Replace
-`LOCAL_DERBY_PASSWORD` with your Derby password when authentication is enabled.
-For a local-only Derby server with authentication disabled, GlassFish still
-requires a non-empty placeholder for the pool password.
-
-```text
-asadmin create-jdbc-connection-pool --restype javax.sql.DataSource --datasourceclassname org.apache.derby.jdbc.ClientDataSource --property serverName=127.0.0.1:portNumber=1527:databaseName=SiswaGigsDB:user=APP:password=LOCAL_DERBY_PASSWORD SiswaGigsPool
-asadmin create-jdbc-resource --connectionpoolid SiswaGigsPool jdbc/SiswaGigs
-asadmin ping-connection-pool SiswaGigsPool
-```
-
-Run the application from NetBeans and open
-`http://localhost:8080/SiswaGigs/register`. Public registration creates a
-`STUDENT` account for both posting and applying for gigs. Use a UiTM email
-address. The application stores email addresses in lowercase.
-
-## Test login and logout
-
-Use the Derby connection from the registration setup. After registering a
-test account, open `http://localhost:8080/SiswaGigs/login` and try its email
-with an incorrect password, then with the correct password. A successful login
-opens `/account` and shows the saved account details. Click **Log out**, then
-open `/account` again to confirm it redirects to login.
+1. Open the [registration page](http://localhost:8080/SiswaGigs/register) and
+   create a test account with a UiTM email address. A `STUDENT` account can
+   both post and apply for gigs. SiswaGigs stores email addresses in lowercase.
+2. On the [login page](http://localhost:8080/SiswaGigs/login), try an incorrect
+   password, then sign in with the correct one. A successful student login opens
+   **Dashboard**.
+3. Click your name in the header to open **Your account** and check the saved
+   details. Click **Log out**, then try opening `/account` again to confirm it
+   redirects to login.
 
 Servlets can read the signed-in user with
 `UserSession.get(request.getSession(false))`. It returns a `SessionUser`
 with the database user ID, name, email and role, or `null` for a signed-out
-request. Use the ID for user-specific queries and check the role on
-the server before allowing admin actions. Sessions expire after 30 idle minutes.
+request. Use the ID for user-specific queries and check the role on the server
+before allowing admin actions. Sessions expire after 30 idle minutes.
+
+## Team workflow
+
+Create a separate branch for each task. Build and test your changes locally,
+then push your branch and open a pull request for teammate review.
+
+Contributors
+
+- Akmal
+- Iqmal
+- Dany
+- Faiz
+- Raziq
